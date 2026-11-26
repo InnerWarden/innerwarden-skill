@@ -26,7 +26,7 @@ Pick by what the user asked for, before reading anything else.
 | The user wants… | Read, in this order |
 |---|---|
 | **InnerWarden Pro on a server** (they mention a licence, a server, SSH, or the dashboard) | [`docs/pro-on-a-server.md`](docs/pro-on-a-server.md) **first**, then [`SKILL.md`](SKILL.md) for the agent half |
-| **their AI agent screened** (Claude Code, Codex, Gemini, Hermes, Cursor, OpenClaw on this machine) | [`SKILL.md`](SKILL.md); for OpenClaw also [`docs/openclaw.md`](docs/openclaw.md) |
+| **their AI agent screened** (Claude Code, Codex, Gemini, Hermes, Cursor, the Antigravity CLI, Goose, OpenClaw on this machine) | [`SKILL.md`](SKILL.md); for OpenClaw also [`docs/openclaw.md`](docs/openclaw.md) |
 | **it is installed; run it** (is it on, what did it decide, enforce, alerts, upgrade, licence, remove) | [`docs/managing-community.md`](docs/managing-community.md), and [`docs/managing-pro.md`](docs/managing-pro.md) on a Pro host |
 | **someone must decide whether it works** | [`docs/evaluating-a-pilot.md`](docs/evaluating-a-pilot.md) |
 | **"install InnerWarden"**, and you cannot tell which | Ask. One question: *is this to protect an AI agent on a machine, or to install InnerWarden Pro on a server?* Do not guess: the two paths differ from the first command. |
@@ -49,7 +49,9 @@ screens it and a container that hands the agent the host, and since 1.6.14 a
 destructive command inside `sh -c` and a shell write of `authorized_keys`,
 the sudo rules, a crontab or a stored credential, and since 1.6.15 holds for
 review a line with a part it cannot read where that part decides what runs.
-It is a guard that
+Since 1.6.16 lowering the guard needs a person at a terminal, and an
+enforcing hook refuses an agent that changes the guard's configuration or
+writes a project's agent settings. It is a guard that
 reads text, and its
 [limits are written down](https://github.com/InnerWarden/inner-warden/blob/main/docs/features.md#the-guard-and-its-own-switches).
 
@@ -101,10 +103,14 @@ and its MCP servers through the proxy. Since Community 1.6.15 Codex CLI,
 Gemini CLI and Hermes Agent are screened through their own pre-tool hooks
 (their shell commands, changes to privileged files and, for Gemini and
 Hermes, reads of secrets), beside the proxy on Codex's and Gemini's MCP
-servers. For Cursor the guard wraps its MCP servers instead, which screens
-calls to those servers (and, since 1.6.13, what they send back and list, and
-since 1.6.15, in its blocking modes, holds a tool whose definition changed
-until the person approves it) and not its own built-in tools.
+servers. Since Community 1.6.16 Cursor is screened through its own hooks
+(its shell commands, the command lines and paths in its MCP calls, and its
+reads of secrets; not its file edits) and the Antigravity CLI through its
+own hook (its shell commands, file changes and reads; not its MCP servers).
+For Goose the guard wraps its MCP servers, which screens calls to those
+servers and not its built-in extensions. The proxy also screens what servers
+send back and list (since 1.6.13), and in its blocking modes holds a tool
+whose definition changed until the person approves it (since 1.6.15).
 `innerwarden agents list` names the mechanism it used. The verdict is
 computed on your machine: no command is sent anywhere for a judgement, there is
 no account, and no service has to be reachable for the guard to work.

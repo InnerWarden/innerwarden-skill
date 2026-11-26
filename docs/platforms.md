@@ -69,7 +69,11 @@ it should not.
   since Community 1.6.13, its read tools; OpenClaw: a plugin for its own tools
   since Community 1.6.11, plus its MCP servers; Codex and Gemini: their own
   hook since Community 1.6.15, plus their MCP servers; Hermes: its own hook
-  since 1.6.15, not its MCP servers; Cursor: its MCP servers only; Aider: in a jail), and
+  since 1.6.15, not its MCP servers; Cursor: its own hooks on its shell, its
+  MCP calls and its reads since Community 1.6.16, not its file edits, plus
+  its MCP servers; the Antigravity CLI: its own hook since 1.6.16, not its
+  MCP servers; Goose: its MCP servers since 1.6.16, not its built-in
+  extensions; Aider: in a jail), and
   `innerwarden agents list` says which (for OpenClaw, `innerwarden status`
   from 1.6.11 to 1.6.14 says its own tools are not screened; `agents list` is
   the accurate line there).
