@@ -413,7 +413,10 @@ happened, what was done about it, and what is left for you.
 preparations from section 2 done first: your own address allowlisted, and an
 out-of-band route open (cloud console or serial). Confirm the rule in the
 firewall itself, not only the product's own record. Test it deliberately, once,
-rather than in a loop.
+rather than in a loop. Since Pro 0.17.21 a block the host makes on its own
+needs the firewall's block skill in `[responder] allowed_skills`; a row that
+says `skipped: block_ip not in allowed_skills` names the one to add (see
+[`managing-pro.md`](managing-pro.md), "The responder").
 
 **The dashboard.** By default it answers "is it working" and "do I have to do
 anything". For an audit, look for where each conclusion came from, including

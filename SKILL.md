@@ -410,11 +410,11 @@ enforce, you cannot set it from inside an agent. Offer the choice in step 2.
 ## The sequence
 
 **Be on current versions.** At the time of writing, Community is 1.6.16 and Pro
-is 0.17.19. Check what is actually installed rather than assuming:
+is 0.17.21. Check what is actually installed rather than assuming:
 
 ```sh
 innerwarden --version        # 1.6.16 or newer; since 1.6.16 it names Pro only where Pro's licence is installed
-innerwarden-ctl --version    # only on a Pro host: 0.17.19 or newer
+innerwarden-ctl --version    # only on a Pro host: 0.17.21 or newer
 ```
 
 An older free CLI upgrades itself with `innerwarden upgrade` (installer copy) or
@@ -628,13 +628,18 @@ curl -fsSL https://innerwarden.com/install | sudo bash -s -- --license=/path/to/
   this BEFORE you run the installer: it changes how the machine boots, and no
   kernel control can enforce until it reboots.
 - **A host that must send nothing out** is the person's choice, never a
-  default: since Pro 0.17.19 the installer takes `--offline` (and `--from=DIR`
-  for a bundle of the release). Read "A server with no route out" in
-  [`docs/pro-on-a-server.md`](docs/pro-on-a-server.md) first; in 0.17.19 it
-  has limits.
-- **Agent profiles** (Hermes first, new in 0.17.19) are off by default and a
+  default: since Pro 0.17.19 the installer takes `--offline`, and since 0.17.21
+  it installs such a host only from a bundle of the release (`--from=DIR`).
+  Read "A server with no route out" in
+  [`docs/pro-on-a-server.md`](docs/pro-on-a-server.md) first.
+- **Agent profiles** (Hermes first, since 0.17.19) are off by default and a
   preview. Turning them on is the person's decision; you do not turn them on
   or suggest it ([`docs/managing-pro.md`](docs/managing-pro.md)).
+- **What reaches the person** (since Pro 0.17.21): a chat message only for
+  what needs them, such as a protection that stopped, a response that failed
+  or a serious fact on a case that was not prevented. Everything else waits in
+  one daily summary, by state, and on the dashboard. Fewer messages after an
+  upgrade is by design ([`docs/managing-pro.md`](docs/managing-pro.md)).
 
 ### 4. Prove it, do not assume it
 

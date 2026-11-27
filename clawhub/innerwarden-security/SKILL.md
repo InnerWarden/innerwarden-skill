@@ -237,7 +237,7 @@ can edit the bootloader (with a reboot your owner decides on). It is your
 owner's step, or a coding agent's following
 <https://github.com/InnerWarden/innerwarden-skill/blob/master/docs/pro-on-a-server.md>.
 A host that must send nothing out has an opt-in offline mode since Pro
-0.17.19; that page says how, and what it does not cover yet.
+0.17.19; that page says how.
 
 Once Pro is there, it can follow OpenClaw's gateway (your owner runs this):
 
@@ -257,6 +257,12 @@ Health on a Pro host: `sudo innerwarden-ctl get status` and
 Since Pro 0.17.19 `agent connect` also prints a line saying agent profiles
 are off. That is the default, and they are a preview: turning them on is your
 owner's choice. Do not turn them on or suggest it.
+
+Since Pro 0.17.21 the shells your connected gateway runs meet the Community
+guard Pro carries (1.6.16): your launcher set-up at the head of the script
+comes off and the command after it is judged. A risky line asks your owner,
+once per command shape per hour. Your owner gets a chat message only for what
+is serious; the rest waits in one daily summary.
 
 ## 8. Removing it
 
