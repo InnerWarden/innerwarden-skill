@@ -27,8 +27,13 @@ OpenClaw 2026.9.7 or newer) a plugin on its `before_tool_call` hook for its own
 since Community 1.6.15 the agent's own pre-tool hook for Codex CLI, Gemini CLI
 and Hermes Agent (their shell commands, changes to privileged files and, for
 Gemini and Hermes, reads of secrets), beside the MCP path for Codex's and
-Gemini's servers; the MCP path for Cursor (calls to its MCP servers, not its
-built-in tools). Since 1.6.13 the MCP path also screens what a server
+Gemini's servers; since Community 1.6.16 Cursor's own hooks (its shell
+commands, the command lines and paths in its MCP calls, and its reads of
+secrets; not its file edits) beside the MCP path for its servers, the
+Antigravity CLI's own hook (its shell commands, changes to privileged files
+and reads of secrets; not its MCP servers), and the MCP path for Goose's
+servers (not its built-in extensions). Since 1.6.16 a server reached by URL
+goes through the MCP path too. Since 1.6.13 the MCP path also screens what a server
 sends back and lists: in its blocking mode a secret-shaped value in an answer
 is masked and a tool description that gives the model orders is replaced with
 a short notice. 1.6.13 ships 85 rules derived from the Agent Threat Rules
@@ -77,6 +82,23 @@ its kernel controls are armed later, on purpose. A week of real decisions on
 your own traffic before anything is refused is what keeps a guard installed: one
 that blocks something legitimate on its first day gets uninstalled on its
 second, and the product is built around that fact.
+
+**Enforce refuses what it is sure of first.** Since Community 1.6.16 a new
+install enforces in a default posture: it refuses what the guard is highly
+certain of (a hard-class secret read, destruction of the system or a home,
+an act that takes the guard down, a reverse shell, download and run) and
+lets the rest run with a warning the agent shows, kept in the record. The
+person chooses the strict posture, which refuses every deny and every
+review, with `innerwarden agents connect --strict`; an install from an
+earlier version stays strict. Every change of mode or posture is recorded
+and sent to the alert channels, and lowering the guard needs a person at a
+terminal.
+
+**A change to the guard cannot quietly loosen it.** Since Community 1.6.16,
+on every pull request that touches the guard, the project's CI judges the
+guard's corpus of attacks with the guard before and after the change, and
+fails when the change lets through a line the guard stopped. The release
+checks also run a corpus of attacks the guard's authors did not write.
 
 **It says when it cannot tell.** An allow verdict reads *"no rule matched
 (absence of a match is not a safety judgement)"*, because those are different

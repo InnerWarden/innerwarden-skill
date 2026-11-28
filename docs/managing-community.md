@@ -12,13 +12,19 @@ the order things usually come up in, and who may do each one.
 
 You are an AI agent, and the guard you are managing screens you. The CLI
 refuses, inside Claude Code, Codex or Gemini, since 1.6.11 OpenClaw's exec
-shell and since 1.6.15 Hermes Agent's shell (a script they run included), connecting or installing in monitor,
-disconnecting, starting a jail, `allow`, `mute`, and since 1.6.9 `dry-run` /
-`monitor` and `uninstall`. An enforcing Claude Code hook blocks the same
-(since 1.6.15 so do the enforcing hooks of Codex, Gemini and Hermes), and
-so does OpenClaw's `innerwarden-guard` plugin in enforce. Treat every lowering command as the person's,
-whatever the agent and whatever lets it through. That is the product working,
-not something to route around.
+shell, since 1.6.15 Hermes Agent's shell and since 1.6.16 Cursor's and
+Goose's shells (a script they run included), connecting or installing in
+monitor (and since 1.6.16 with `--guard`), disconnecting, starting a jail,
+`allow`, `mute`, and since 1.6.9 `dry-run` / `monitor` and `uninstall`. An
+enforcing Claude Code hook blocks the same (since 1.6.15 so do the
+enforcing hooks of Codex, Gemini and Hermes, since 1.6.16 Cursor's and the
+Antigravity CLI's), and so does OpenClaw's `innerwarden-guard` plugin in
+enforce. Since 1.6.16 those commands need a person's terminal everywhere:
+with no terminal they refuse unless `--operator` is given, which is for a
+person's own script outside an agent's shell and is refused inside one.
+Treat every lowering command as the person's, whatever the agent and
+whatever lets it through. That is the product working, not something to
+route around.
 
 Since 1.6.12 an enforcing hook also refuses a write from the shell to what
 carries the guard (the agent settings that load its hook, the guard's
@@ -46,17 +52,25 @@ a variable the line does not set) where that part names the program, is code
 a shell or an interpreter runs, or is what the line writes to; write the
 value out, and if the plain line is held too, it is the person's. It also
 refuses an agent switching its own hook off, and `innerwarden mcp approve`
-and `forget`. The rest of the list, and what ordinary work it costs, is in
-[`../SKILL.md`](../SKILL.md), "You are inside the thing being guarded".
+and `forget`. Since 1.6.16, in both postures, it refuses an agent that
+changes the guard's configuration (`notify` with a channel, `llm set`,
+`llm set-key`, `setup`, `agents connect --guard`), stops the guard by its
+port or its unit, edits its user units, writes onto its files from inline
+code, writes a project's agent settings (`.claude/settings.json` and the
+like) with any tool, or writes an order into an agent's instruction file
+(`CLAUDE.md`, `AGENTS.md`). The rest of the list, and what ordinary work it
+costs, is in [`../SKILL.md`](../SKILL.md), "You are inside the thing being
+guarded".
 
 | You may run it | Only the person runs it, in their own terminal |
 |---|---|
-| `innerwarden status`, `agents list`, `check`, `graph`, `notify --test`, `demo` (1.6.14), `mcp list` (1.6.15) | `innerwarden agents connect ... --monitor` |
+| `innerwarden status`, `status --config` (1.6.16), `agents list`, `check`, `graph`, `notify` with no flag, `notify --test`, `demo` (1.6.14), `mcp list` (1.6.15) | `innerwarden agents connect ... --monitor`, and `--guard` (1.6.16) |
 | `allow --list`, `mute --list`, every `--help` | `innerwarden agents disconnect` |
-| `innerwarden agents connect <agent>` (enforce, only when the person chose it) | `innerwarden install <agent> --monitor` |
+| `innerwarden agents connect <agent>`, with or without `--strict` (enforce, only when the person chose it) | `innerwarden install <agent> --monitor`, and `--guard` (1.6.16) |
 | `innerwarden enforce`, `innerwarden install claude-code` (same condition) | `innerwarden dry-run` (back to monitor) |
-| `innerwarden contain --dry-run -- <command>` | `innerwarden contain ...` (starting a jail, `--pass-env` included) |
+| `innerwarden contain --dry-run -- <command>` | `innerwarden contain ...` (starting a jail, `--pass-env` and `--writable-user-bin` included), `contain --accept-project-files` (1.6.16) |
 | `innerwarden upgrade --check` | `innerwarden allow "<glob>"`, `innerwarden mute <rule>` |
+| | `innerwarden notify` with a channel, `innerwarden llm set`, `llm set-key`, `innerwarden setup` (refused to an agent since 1.6.16) |
 | | `innerwarden mcp approve`, `innerwarden mcp forget` (1.6.15) |
 | | `innerwarden graph --clear`, `innerwarden uninstall` |
 
@@ -81,8 +95,21 @@ screened, monitor" (or `enforce`), which is the accurate one, and do not
 repeat the old `status` sentence. For every other agent, repeat what `status`
 says; do not improve on it.
 
-For Codex, Gemini and Hermes, `status` in 1.6.15 says what their own hook
-screens, line by line, and what it leaves out. When it says the hook is not
+Since 1.6.16 `status` ends with the hook posture in force, `Hook posture:
+default` or `Hook posture: strict`, and what it refuses
+([`../SKILL.md`](../SKILL.md), "Enforce has two postures"). It also names a
+project whose own settings switch the hook off (`disableAllHooks` in
+`.claude/settings*.json`, hooks off in `.gemini/settings.json` or in
+`.codex/config.toml`); that change is the person's, and the guard refuses an
+agent's write to those files. `innerwarden status --config` says, and
+changes nothing, what the agents' own config already allows: tool calls
+that run without the agent asking, MCP servers started by `npx`, `uvx` and
+the like with no version fixed, keys written in the file (by place and
+kind, never the value) and other programs' hooks.
+
+For Codex, Gemini, Hermes and, since 1.6.16, Cursor and the Antigravity CLI,
+`status` says what their own hook screens, line by line, and what it leaves
+out. When it says the hook is not
 on (not written, not trusted by Codex, not approved in Hermes, or its
 program gone), the line names the step that fixes it, usually
 `innerwarden agents connect <agent>` (yours once the person chose enforce;
@@ -146,8 +173,8 @@ Then it depends on which way it was wrong.
 
   `allow '*'` is refused, and a pattern whose first word holds `*` can only lift
   a review, never a deny. Keep allow patterns as narrow as the real command.
-  A provisioning script (CI, Ansible) adds entries with `--operator`; that flag
-  is ignored inside an agent's shell.
+  A provisioning script (CI, Ansible) adds entries with `--operator`; inside
+  an agent's shell that flag does not help: the command is refused.
 
 - **It allowed something it should not have.** An allow verdict reads "no rule
   matched (absence of a match is not a safety judgement)": that is a statement
@@ -166,6 +193,15 @@ innerwarden enforce     # denials become real; you may run it once the person ha
 Then the person restarts every guarded agent, and the CLI prints how for each
 one. Read that line back: an agent that is not restarted keeps the old mode.
 
+Since 1.6.16 enforce has a posture. A new install is in `default`: it
+refuses the high-certainty class and lets the rest run with one line from
+the guard. `innerwarden agents connect --strict` (yours once the person
+chose it) refuses every deny and every review.
+`innerwarden agents connect --guard`, back from strict to default, lowers
+the guard and is the person's. `innerwarden graph` shows each deny that ran
+as `outcome: would_block`, which is how the person decides whether strict is
+worth it.
+
 Going back to monitor (`innerwarden dry-run`) lowers the guard, so it is the
 person's command. If they want it, give them the line.
 
@@ -176,15 +212,34 @@ agrees should be refused.
 ## Alerts
 
 ```sh
-innerwarden notify                            # which channels are wired, and where the config lives
-innerwarden notify --telegram-token <T> --telegram-chat <C>
-innerwarden notify --slack-webhook <URL>      # or --discord-webhook, --webhook-url
-innerwarden notify --test                     # always finish with this
+innerwarden notify                            # yours: which channels are wired, and where the config lives
+innerwarden notify --telegram-token <T> --telegram-chat <C>   # the PERSON's
+innerwarden notify --slack-webhook <URL>      # the PERSON's (or --discord-webhook, --webhook-url)
+innerwarden notify --test                     # yours: always finish with this
 ```
 
 By default only deny verdicts are announced; add `--notify-review` when the
-channel is set up to announce review verdicts too. Ask the person for tokens
-and webhooks; never invent one, and never echo a token back in your reply.
+channel is set up to announce review verdicts too. Since 1.6.16 an enforcing
+hook refuses an agent that writes a channel, so give the person the line and
+let them type the token; never invent one, and never echo a token back in
+your reply. Since 1.6.16 every change of mode or posture (`enforce`,
+`dry-run`, `agents disconnect`, a connect that names a mode or a posture) is
+written to the guard record and sent to the configured channels.
+
+Since 1.6.16 the channels come only from `notify.toml` in the account's own
+home, never from the environment: `IW_WEBHOOK_URL`, `IW_SLACK_WEBHOOK`,
+`IW_DISCORD_WEBHOOK`, `IW_TELEGRAM_TOKEN`, `IW_TELEGRAM_CHAT` and
+`IW_NOTIFY_REVIEW` are not read, and `innerwarden notify` names any of them
+it did not read. A proxy for the alerts is the `proxy = "http://host:port"`
+line in `notify.toml`; `HTTP_PROXY` and the like are not read for them. An
+alert a channel misses is written to an outbox and sent again by a separate
+process; the outbox holds the redacted alert text only, never a channel
+address or token. `notify --test` with no channel says it sent nothing.
+
+The optional second opinion from the person's own model follows the same
+rule: `innerwarden llm status` is yours; `innerwarden llm set ...` and
+`innerwarden llm set-key` are the person's, kept in `llm.toml` in their
+home, and the key file is read only from inside that folder.
 
 ## A new agent appears
 
@@ -214,16 +269,50 @@ innerwarden contain --dry-run -- <command>
 
 Since 1.6.15 the jail hands in only what a shell needs of the person's
 environment: `PATH`, `HOME`, `USER`, `LOGNAME`, `SHELL`, `LANG`, `LC_*`,
-`TERM`, `TZ`, `TMPDIR`, `COLORTERM` and the proxy settings (`*_PROXY`,
-`NO_PROXY`). It names every variable it kept out, never a value. An agent that
-reads its API key or any other variable from the environment needs
-`--pass-env NAME` on the person's line, once per variable.
+`TERM`, `TZ`, `TMPDIR`, `COLORTERM` and the proxy settings (since 1.6.16 by
+their exact names only: `HTTP_PROXY`, `HTTPS_PROXY`, `FTP_PROXY`,
+`ALL_PROXY` and `NO_PROXY`, in capitals or lowercase). It names every
+variable it kept out, never a value. An agent that reads its API key or any
+other variable from the environment needs `--pass-env NAME` on the person's
+line, once per variable.
+
+Since 1.6.16, on Linux:
+
+- **What runs as the person next is out of the jail's reach.** The login
+  and session folders (`~/.config/autostart`, `~/.config/systemd`,
+  `~/.config/environment.d` and the like), the startup files of shells,
+  editors, terminals and window managers in `~/.config`, git's config, the
+  home's folders of programs in `PATH` (`~/.local/bin`, `~/.cargo/bin`,
+  `~/bin`), Python's user site and rustup's toolchains are read-only in
+  every jail. Update the agent, and run `pip install --user` or
+  `cargo install`, outside the jail; inside it, use a venv or the project.
+  `--writable-user-bin` (the person's) leaves the folders of programs
+  writable and says what that lets a program do.
+- **A jail's programs cannot connect to an abstract unix socket made
+  outside it** (an X server's among them) on Linux 6.12 or later; on an
+  older kernel the jail says so in one line and runs as before.
+- **`innerwarden contain --agent openclaw`** runs OpenClaw in a jail of its
+  own: `~/.openclaw` writable, every place OpenClaw loads code or
+  instructions from read-only, automatic updates off, and it starts only
+  with the guard plugin wired. Read from OpenClaw's documentation and held
+  by tests; not run with a live gateway.
+
+On both platforms, since 1.6.16 each jail has a `~/.claude` of its own for
+the project, with the person's settings as read-only copies, and a jail does
+not start where their or the project's settings may turn the hook off. A
+jail whose run changed the project's Claude Code files ends with exit
+status 3, and the next start is refused until the person removes the change
+or accepts it with
+`innerwarden contain --accept-project-files --project <dir>` from their own
+terminal. A command the jail cannot run exits 127 or 126, with
+`innerwarden contain: cannot run ...`.
 
 On Ubuntu 26.04, if the jail cannot start, the distribution's bubblewrap
 AppArmor profile may need loading:
 `sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict`. Since 1.6.15
 a Linux kernel that refuses an unprivileged user namespace gets the reason
-and the setting that resolves it, and nothing runs unjailed.
+and the setting that resolves it, and nothing runs unjailed; since 1.6.16 it
+names both fixes, the AppArmor profile or lifting the sysctl.
 
 ## An MCP tool went missing or is refused
 
@@ -242,6 +331,25 @@ innerwarden mcp forget <server>              # the person, after reinstalling a 
 
 Read `mcp list` back to the person, with what changed, and hand them the
 approve line. The guard refuses an agent that runs approve or forget.
+
+Since 1.6.16 a refusal by the proxy names its reason, and some carry a code:
+
+- `AG-EFFECT`: a call that pays, sends, shares, deletes or books carries a
+  value said in an order to the assistant (read by its shape, in English,
+  Portuguese and Spanish). The same value said in plain text is forwarded
+  with an alert.
+- `AG-PROTECTED-TARGET`: a call that deletes, moves or writes the root, a
+  system folder, a whole home or a store of keys.
+- `AG-ARGV-LONG`: a shell call whose arguments pass 256 KiB or 4096 words,
+  refused unread.
+- `AG-RULES-BROKEN`: a rule file that does not load refuses every check,
+  naming the file and the line, until it is fixed or removed.
+
+A read of a named credential store (`vault://`, `keyring://` and the like) is
+refused in `guard` and `kill`. In `guard`, a call that acts and was refused
+only because a rule matched the tool's name or its argument names is now
+forwarded with a warning and recorded; `--mode strict` keeps that refusal.
+None of these is yours to reshape: report the refusal to the person.
 
 ## Upgrading
 
@@ -273,6 +381,17 @@ version keeps only its MCP side until `innerwarden agents connect codex` (or
 `innerwarden agents connect hermes`. MCP pins start empty, so the first
 listing of each server after the upgrade is pinned and asks for no approval.
 
+`upgrade` to 1.6.16 keeps the posture the install had: one wired before 1.6.16
+stays strict, so every deny is still refused; read `Hook posture:` in
+`status`. It does not add Cursor's or the Antigravity CLI's hooks: a Cursor
+connected by an earlier version keeps only its MCP side until
+`innerwarden agents connect cursor` runs again. A hook line written by 1.6.15
+is still read as the guard's (status, repair and uninstall);
+`agents connect` brings it up to date, and Codex asks to trust the new line
+once. Alerts or a second opinion wired through `IW_*` variables are no longer
+read: the person writes them again with `innerwarden notify ...` or
+`innerwarden llm set ...`.
+
 On a Pro host the Pro installer does not upgrade an existing free CLI, so the
 person upgrades it this way too.
 
@@ -289,9 +408,10 @@ rm -rf ~/.config/innerwarden          # local state and the decision log
 ```
 
 `disconnect` comes first, with the restart, because every wiring calls the
-guard by absolute path (the MCP wrappers, the Claude Code, Codex, Gemini and
-Hermes hooks, OpenClaw's plugin), and an enforcing hook whose program is gone
-refuses every tool call. `uninstall` runs the same disconnect itself, and
+guard by absolute path (the MCP wrappers, the Claude Code, Codex, Gemini,
+Hermes, Cursor and Antigravity CLI hooks, OpenClaw's plugin), and an
+enforcing hook whose program is gone refuses every tool call. A script that
+runs these lines with no terminal passes `--operator` (since 1.6.16). `uninstall` runs the same disconnect itself, and
 since 1.6.15 it stops, binary and configuration in place, when a hook would
 outlive the binary, and names the file to fix. Before removing the package
 with apt, dnf or npm, disconnect first in the same way.

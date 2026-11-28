@@ -258,26 +258,28 @@ offline mode, off unless asked. `--offline` writes `[network] offline = true`
 into `/etc/innerwarden/agent.toml`; with it the host sends no heartbeat and no
 install or upgrade ping, polls none of the default threat feeds (a feed listed
 in `[threat_feeds] ioc_feed_urls`, such as an internal mirror, still is), has
-GeoIP off and the licence auto-renewal timer off:
+GeoIP off and the licence auto-renewal timer off.
+
+Since 0.17.21 such a host installs only from a bundle of the release, made on
+a connected machine and copied over. `--from=<dir>` (or
+`INNERWARDEN_FROM_DIR=<dir>` after `sudo`) implies `--offline`, takes every
+file from the bundle and checks each against its `.sha256` and its Ed25519
+signature, as a download is. Run the bundle's own installer:
 
 ```sh
-ssh -i <key> <user>@<host> 'curl -fsSL https://innerwarden.com/install | sudo bash -s -- --offline --license=/tmp/license.key'
+ssh -i <key> <user>@<host> 'sudo bash <dir>/install.sh --from=<dir> --license=/tmp/license.key'
 ```
 
-An installer older than 0.17.19 stops at `unknown option '--offline'` and
-installs nothing. In 0.17.19, `--offline` on its own still downloads the
-release files and the on-device model during the install, so that line needs
-a route out while it runs. A host with none installs from a bundle of the
-release made on a connected machine, with `--from=<dir>` (or
-`INNERWARDEN_FROM_DIR=<dir>` after `sudo`), which implies `--offline` and checks
-every file against its `.sha256` and its Ed25519 signature, as a download is.
+The installer is the one file it cannot check: compare its SHA-256 with the
+one printed when the bundle was made before root runs it. `--offline` with no
+bundle stops at the start (exit 2) and names `--from=DIR`, and so does a
+re-run on a host whose `agent.toml` says offline. An installer older than
+0.17.19 stops at `unknown option '--offline'` and installs nothing.
 The tool that makes a bundle is not a release asset in 0.17.19, and the
 installer refuses a folder of release files without the bundle's manifest: if
 the operator has no bundle, say so and stop. Do not assemble one.
 
-Offline mode has been tested part by part, not yet by a full install on a host
-with its egress cut. Say that to the operator before they rely on it. Renewing
-the licence and upgrading such a host are in
+Renewing the licence and upgrading such a host are in
 [`managing-pro.md`](managing-pro.md).
 
 ## 4. Verify the install rather than assuming it
@@ -552,6 +554,9 @@ and data stay in `/etc/innerwarden` and `/var/lib/innerwarden`.
   installer added is in monitor.
 - That arming the kernel controls is a separate, deliberate decision they have
   not yet made.
+- That a chat channel, once set up, gets a message only for what needs them;
+  the rest waits in one daily summary and on the dashboard
+  ([`managing-pro.md`](managing-pro.md)).
 
 ## Known rough edges, so they do not surprise you
 

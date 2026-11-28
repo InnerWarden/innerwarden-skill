@@ -26,6 +26,11 @@ agent without the hook that screens it, and a container that hands the agent
 the host, are refused in enforce, and so is what 1.6.14 added: a destructive
 command inside `sh -c`, every shell write of `authorized_keys`, the sudo
 rules, a crontab or a stored credential, and running the guard's own hook.
+Since 1.6.16 its `exec` in enforce is also refused stopping the guard by its
+port or its unit, inline code that writes onto the guard's files, a write to
+a project's agent settings, and a change to the guard's configuration
+(`notify` with a channel, `llm set`, `setup`), measured through the plugin's
+own path (`innerwarden openclaw screen`).
 `innerwarden demo` (1.6.14) judges OpenClaw's calls by the MCP proxy's
 rules, not through this plugin, so it does not prove the plugin. Since 1.6.15
 a call past 1 MiB is never judged on the part that was read: it is refused in
@@ -56,9 +61,12 @@ Since 1.6.13 the proxy also screens what a server sends back and lists: in
 `guard` a secret-shaped value in an answer is masked and a description that
 gives the model orders is replaced with a short notice; `advisory` passes them
 on and reports them.
-Remote MCP servers (a `url` instead of a command) are left alone. If the file
-has no local MCP servers, `connect` says so ("has no local MCP servers to
-guard") and still installs the plugin, on the next line.
+Since 1.6.16 a remote MCP server (a `url` instead of a command) is routed
+through the proxy too, which talks to it over Streamable HTTP or HTTP with
+SSE and opens no port; one that signs in by itself (`oauth`) is left as it
+was. Before 1.6.16 remote servers were left alone. If the file has no MCP
+servers to wire, `connect` says so and still installs the plugin, on the
+next line.
 
 **Its stated limits.** Say these too:
 
@@ -98,7 +106,9 @@ plugin on a line of its own:
 
 With no local MCP servers the row reads "not guarded" while the second line
 says "screened": the row only knows the MCP side. `innerwarden openclaw
-status` prints the plugin's line alone.
+status` prints the plugin's line alone, and since 1.6.16 what InnerWarden's
+host install says about this host: InnerWarden Pro only where its licence is
+installed, the host install's free tier where it is not.
 
 **`innerwarden status` is wrong about this from 1.6.11 to 1.6.14.** For
 OpenClaw it says "Its built-in tools are not screened by this edition", even
@@ -111,10 +121,22 @@ monitor|enforce") is the accurate one.
 **When you are the OpenClaw agent**: since 1.6.11 the CLI recognises
 OpenClaw's exec shell (`OPENCLAW_SHELL`) as an agent's shell, so
 `agents disconnect`, `connect --monitor`, `install --monitor`, `contain`,
-`dry-run`, `monitor` and `uninstall` refuse there as they do in Claude Code's.
-With the plugin in enforce, they are refused before they run. Either way they
-are the person's commands, and so are `allow` and `mute`; never route around a
-refusal.
+`dry-run`, `monitor` and `uninstall` refuse there as they do in Claude Code's,
+and since 1.6.16 `--guard` and `--operator` with them. With the plugin in
+enforce, they are refused before they run. Either way they are the person's
+commands, and so are `allow`, `mute`, and since 1.6.16 wiring alerts or a
+second opinion; never route around a refusal. The hook posture `status`
+prints since 1.6.16 (`default` or `strict`) is for other agents' hooks: the
+plugin keeps its own mode.
+
+**In a jail (Linux, since 1.6.16).** `innerwarden contain --agent openclaw --
+<the gateway command>` (the person's) runs OpenClaw in the AI Jail with a
+profile of its own: `~/.openclaw` writable, and read-only every place
+OpenClaw loads code or instructions from at its next start (its config,
+`.env`, plugins, hooks, skills and its workspaces'). It sets
+`OPENCLAW_NO_AUTO_UPDATE=1` and starts only with the guard plugin wired; the
+plugin keeps its own mode. This is read from OpenClaw 2026.9.7's
+documentation and held by tests; it was not run with a live gateway.
 
 **Removing it**: `innerwarden agents disconnect openclaw` (the person's) takes
 the plugin out as well as the proxy wrapping. Run it, and restart the
@@ -161,7 +183,11 @@ Until then, in observe or rehearse, it records and blocks nothing. Turning
 it on is in [`managing-pro.md`](managing-pro.md), and it is a decision for after
 a week of watching, not part of the install. Since Pro 0.17.19 `connect` also
 prints a line saying agent profiles are off: that is the default, they are a
-preview, and turning them on is the person's choice, not yours. The per-agent
+preview, and turning them on is the person's choice, not yours. Since Pro
+0.17.21 the shells OpenClaw's own service runs meet the Community guard Pro
+carries (1.6.16): OpenClaw's launcher set-up at the head of the script comes
+off and the command after it is judged, and a risky line asks the person once
+per command shape per hour. The per-agent
 controls for jailed agents (Programs, Private files, DNS per agent) cover
 Claude Code only today.
 

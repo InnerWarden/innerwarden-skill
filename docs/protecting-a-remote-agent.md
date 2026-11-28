@@ -1,9 +1,10 @@
 # Protecting an agent you cannot install onto
 
 The usual setup puts the guardrail on the same machine as the agent, and a local
-hook (Claude Code; Codex, Gemini and Hermes since Community 1.6.15), a plugin
-(OpenClaw's own tools, since Community 1.6.11) or the MCP proxy (Cursor, and
-the MCP servers of Codex, Gemini and OpenClaw) screens what goes through it. Sometimes you cannot do that: the agent runs in a
+hook (Claude Code; Codex, Gemini and Hermes since Community 1.6.15; Cursor and
+the Antigravity CLI since 1.6.16), a plugin (OpenClaw's own tools, since
+Community 1.6.11) or the MCP proxy (the MCP servers of Codex, Gemini, Cursor,
+OpenClaw and, since 1.6.16, Goose) screens what goes through it. Sometimes you cannot do that: the agent runs in a
 managed cloud runtime, in a container image you do not build, or in CI.
 
 For those, the guardrail runs somewhere you control and the agent asks it over

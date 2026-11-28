@@ -64,6 +64,42 @@ The dashboard (below) shows the same as cases: what happened, what was done,
 and what is left for the person. The free guard's own decisions are read with
 `innerwarden graph`, as on any machine.
 
+**What reaches the person** (since 0.17.21). A chat message goes out, on every
+channel set up, only for what needs a person, for example: a protection that
+stopped, a response that ran and failed, events or incidents the sensor lost,
+automatic containment past its daily level, a paired agent's shell the guard
+did not screen, or a case with a serious fact on it (a secret read,
+persistence written, a privilege changed, a protection touched, data
+destroyed) that was not prevented. A case interrupts once and stays open until
+a person answers it. A question (an action waiting for the person's
+confirmation) goes to the chat only where one of these interrupts; otherwise
+it waits on the dashboard and in the daily summary.
+
+Everything else is in one daily summary, by state: open cases first, then what
+was contained (each with the command that undoes it), the day's decoy logins,
+what was prevented, and the rest. Contained threats, grouped incidents, guard
+alerts and decoy logins no longer send a message of their own, so a quieter
+chat after the upgrade is by design. The webhook still gets each incident at
+or above its `min_severity`.
+
+## Web server logs
+
+The sensor reads nginx's access log and, since 0.17.21, Caddy's JSON access log
+(`log { output file <path> format json }`), each once it is turned on in
+`/etc/innerwarden/config.toml`:
+
+```toml
+[collectors.caddy_access]
+enabled = true
+path = "/var/log/caddy/access.log"   # the default
+```
+
+That is a change to the sensor's configuration: hand it to the person. From
+either log, one client answered 401, 403, 429 or 5xx 50 times in 60 seconds is
+a finding (`http_status_burst`, set under `[detectors.http_status_burst]`). A
+request's client is read only from the log's own client field, never from
+text the client sent.
+
 ## The licence
 
 ```sh
@@ -176,6 +212,16 @@ trusted_ips = [ "<the address they connect from>" ]
 The installer writes the session's address there when it can see it; check
 rather than assume, or the first test blocks their own SSH session. Going from
 `live` back down is the person's call.
+
+**An automatic block needs the grant** (since 0.17.21). A block InnerWarden
+makes on its own runs only when `[responder] allowed_skills` in `agent.toml`
+names the block skill of the host's firewall, `block-ip-<backend>` (for
+example `block-ip-ufw`). The installer writes it. Without it the block does not
+run, its row says `skipped: block_ip not in allowed_skills` and names the
+missing skill, and the case waits for a person. On ufw, iptables, nftables or
+firewalld the person adds it with `sudo innerwarden-ctl enable block-ip`; on pf
+or xdp, `block-ip-pf` or `block-ip-xdp` goes into the list. A block the person
+makes is never asked for it.
 
 ## Turning the kernel controls on
 
@@ -293,6 +339,12 @@ restarts and reboots. The DNS Guard is scoped separately, with
 `dns-guard scope-agent --pid <PID> --apply`. See [`openclaw.md`](openclaw.md)
 for what that does and does not cover.
 
+**A paired agent's own shells meet the guard** (since 0.17.21). Pro screens a
+shell the paired agent's own service runs with the Community guard it carries,
+now 1.6.16. A risky line asks the person, once per command shape per hour; a
+line the guard refuses that ran is a case that reaches the person, and so is
+a shell the guard did not screen.
+
 **Agent profiles** (since 0.17.19, Hermes first) are off by default, behind
 `[agent_profiles] enabled` in `agent.toml`. Off, pairing reads no profile and
 nothing is judged differently; `agent connect` prints one line saying profiles
@@ -334,7 +386,13 @@ sudo innerwarden-ctl upgrade --version <TAG>   # move onto a specific release ta
 
 Re-running the installer also upgrades. Neither upgrades an existing free CLI:
 the person runs `innerwarden upgrade` as their own user. Keep the free CLI at
-1.6.3 or newer with Pro 0.17.19.
+1.6.3 or newer with Pro 0.17.21; from 1.6.16 it also tells Pro when its mode
+was switched and how many lines it could not record.
+
+An upgrade or a re-run of the installer needs nothing more for the watchdog.
+If the person replaced only the agent binary (their own build, a hot fix),
+since 0.17.21 the watchdog holds it and starts nothing until they run
+`sudo innerwarden-watchdog --accept-agent-binary`. That line is theirs.
 
 **Going back from 0.17.19 to 0.17.18** is the person's, and two things come
 with it: the sensor goes back with the agent, and a `[network]` or an
@@ -351,8 +409,6 @@ no heartbeat and no install or upgrade ping, none of the default threat feeds
 licence renewal (install a new licence as above), and the DNS Guard with no
 upstream set follows the host's resolver instead of 1.1.1.1. Such a host
 upgrades with `upgrade --from <dir>`, from the release files copied over.
-Known in 0.17.19: the DNS Guard's posture check still looks up its test name,
-so on an offline host it reports the upstream as broken.
 
 ## Removing it
 

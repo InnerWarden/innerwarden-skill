@@ -13,11 +13,12 @@ start to finish. It is written for exactly this shape: you on the user's
 machine, a Linux server over SSH. Do not improvise around it and do not start
 from the free-CLI instructions; that path will not give them what they asked
 for. A server that must send nothing out has an opt-in offline mode since Pro
-0.17.19, in the same document. Agent profiles, new in 0.17.19, are off by
+0.17.19, in the same document. Agent profiles, since 0.17.19, are off by
 default and a preview: turning them on is the person's choice, never yours.
 
 **If the user wants their own AI agent screened** (Claude Code, Codex, Gemini,
-Hermes, Cursor, OpenClaw on the machine in front of them), read
+Hermes, Cursor, the Antigravity CLI, Goose, OpenClaw on the machine in front
+of them), read
 [`SKILL.md`](SKILL.md).
 
 **If it is already installed** and the question is "is it on", "what did it
@@ -56,7 +57,15 @@ refused, and so is running the guard's own hook. Since 1.6.15 a line with a
 part the guard cannot read (a substitution, a variable the line does not
 set) is held for review where that part decides what runs or where it
 writes, an agent switching its own hook off is refused, and so are
-`innerwarden mcp approve` and `forget`. Those are the person's. The guard reads text and has
+`innerwarden mcp approve` and `forget`. Since 1.6.16 lowering the guard needs
+a person at a terminal (`--operator` is for their scripts and is refused in
+an agent's shell); a new install enforces in a default posture that refuses
+what the guard is highly certain of, and `--strict` refuses every deny and
+every review; an enforcing hook refuses an agent that changes the guard's
+configuration (an alert channel, a second opinion, `setup`, `--guard`),
+writes a project's agent settings, or writes an order into an agent's
+instruction file; and Cursor and the Antigravity CLI are screened through
+their own hooks. Those are the person's. The guard reads text and has
 written limits (`SKILL.md`, "You are inside the thing being guarded"): do not
 tell the person it cannot be lowered at all.
 

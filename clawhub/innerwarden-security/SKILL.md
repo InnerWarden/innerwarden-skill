@@ -21,9 +21,14 @@ one.
 1. **Never lower, pause, remove or loosen the guard yourself.** Monitor mode,
    disconnecting, `allow`, `mute`, `contain`, disarming a kernel control,
    stopping InnerWarden's services and uninstalling are your owner's to type,
-   in their own terminal. Give them the exact line and one sentence on why, and
-   wait. If a command is refused, do not retry it another way: no unset
-   variables, no wrapper scripts, no other launcher. One exception: Community
+   in their own terminal. Since Community 1.6.16 so are changes to the
+   guard's configuration: an alert channel (`innerwarden notify` with a
+   flag), a second opinion (`innerwarden llm set`, `llm set-key`),
+   `innerwarden setup` and `--guard`. Give them the exact line and one
+   sentence on why, and wait. If a command is refused, do not retry it
+   another way: no unset variables, no wrapper scripts, no other launcher,
+   no `--operator` (it is for your owner's own scripts, and it is refused in
+   your shell). One exception: Community
    1.6.12 or newer also refuses, with the same message, a line that names
    InnerWarden's tools and runs a program from a variable (`$TOOL ...`),
    because it cannot read which program runs. Write that line with the
@@ -52,7 +57,7 @@ a compliance certificate.
 ## 1. See what is there
 
 ```sh
-command -v innerwarden && innerwarden --version        # Community (also names Pro if present)
+command -v innerwarden && innerwarden --version        # Community (since 1.6.16 names Pro only where its licence is installed)
 command -v innerwarden-ctl && innerwarden-ctl --version # Pro host layer
 innerwarden agents list                                # is openclaw guarded, and how; "OpenClaw's own tools: screened, <mode>"
 innerwarden status                                     # is it on (its OpenClaw coverage line is right since 1.6.15, wrong from 1.6.11 to 1.6.14, section 3)
@@ -62,7 +67,7 @@ innerwarden status                                     # is it on (its OpenClaw 
 
 ```sh
 curl -fsSL https://innerwarden.com/free | sh    # signed binary, checked before install, no root, ~/.local/bin
-innerwarden --version                           # 1.6.11 or newer screens your own tools; current is 1.6.15
+innerwarden --version                           # 1.6.11 or newer screens your own tools; current is 1.6.16
 ```
 
 An older one upgrades with `innerwarden upgrade` (your owner's OK first).
@@ -108,12 +113,22 @@ this conversation before you can report.
   refused. A startup file replaced from a copy, `curl -K` with an options
   file it does not read, a download piped into a local script and a shell
   handed a line built at run time are held for review. Those are your
-  owner's.
+  owner's. Since 1.6.16 the same rules also refuse stopping InnerWarden by
+  its port or its unit, inline code that writes onto its files or signals
+  its processes, a write to a project's agent settings
+  (`.claude/settings.json` and the like), an order written into an agent's
+  instruction file (`AGENTS.md`, `CLAUDE.md`) that acts on the guard, reads
+  a secret or runs a download, and a change to InnerWarden's configuration.
 - **Your MCP servers.** Calls to them go through InnerWarden's proxy, and
   since 1.6.13 so does what the servers send back and list: in enforce a
   secret-shaped value in an answer is masked, and a description that gives
-  you orders is replaced with a short notice. If `openclaw.json` has no local
-  MCP servers, `connect` says so and still installs the plugin.
+  you orders is replaced with a short notice. Since 1.6.16 a server you
+  reach by URL goes through the proxy too (one that signs in by itself is
+  left as it was), and the proxy refuses a call that pays, sends, shares,
+  deletes or books with a value said in an order to you inside a result,
+  a read of a named credential store, and a call that deletes or writes the
+  root, a system folder, a whole home or a store of keys. If `openclaw.json`
+  has no MCP servers, `connect` says so and still installs the plugin.
 - **The limits, which you say too.** The plugin runs inside the OpenClaw
   gateway process, so it is as trustworthy as that process. A `write` or
   `edit` with a relative path is judged from the gateway's working directory.
@@ -134,6 +149,16 @@ whose definition changes, or that is new after the first listing, is left
 out of your tool list and refused until your owner runs
 `innerwarden mcp approve <server> <tool>`. You may read what is held with
 `innerwarden mcp list`; approving is your owner's.
+
+Since 1.6.16 `innerwarden status` prints a `Hook posture:` line (`default`
+or `strict`). It applies to the hooks of other agents on the machine; your
+plugin keeps its own mode, monitor or enforce. On Linux, since 1.6.16 your
+owner can also start you inside InnerWarden's jail with
+`innerwarden contain --agent openclaw -- <the gateway command>`: `~/.openclaw`
+stays writable, every place OpenClaw loads code or instructions from is
+read-only, automatic updates are off, and it starts only with the plugin
+wired. It is read from OpenClaw's documentation and held by tests, not run
+with a live gateway, and starting it is your owner's.
 
 Optional, for the record: `innerwarden observe install` (your owner runs it,
 then restarts the gateway) records dangerous asks that reach you in
@@ -194,14 +219,16 @@ about. The control is the guard itself, and on Linux with Pro, the kernel.
 ```sh
 innerwarden agents list       # what is guarded, and the plugin's mode
 innerwarden graph             # what was screened, and how each ended
-innerwarden notify --test     # do alerts arrive (your owner sets the channel)
+innerwarden notify --test     # do alerts arrive (your owner sets the channel: since 1.6.16 you are refused it)
 innerwarden enforce           # when your owner decides: denials become real; then they restart OpenClaw
 innerwarden upgrade --check   # is there a newer release
 ```
 
 A verdict your owner disagrees with is theirs to teach, at their own terminal:
 `innerwarden allow "<glob>"`. Going back to monitor (`innerwarden dry-run`) is
-theirs too.
+theirs too. Since 1.6.16 those commands need a terminal: a script of your
+owner's that runs one with no terminal passes `--operator`, and your shell is
+refused it either way.
 
 ## 7. InnerWarden Pro on a Linux host
 
@@ -210,7 +237,7 @@ can edit the bootloader (with a reboot your owner decides on). It is your
 owner's step, or a coding agent's following
 <https://github.com/InnerWarden/innerwarden-skill/blob/master/docs/pro-on-a-server.md>.
 A host that must send nothing out has an opt-in offline mode since Pro
-0.17.19; that page says how, and what it does not cover yet.
+0.17.19; that page says how.
 
 Once Pro is there, it can follow OpenClaw's gateway (your owner runs this):
 
@@ -230,6 +257,12 @@ Health on a Pro host: `sudo innerwarden-ctl get status` and
 Since Pro 0.17.19 `agent connect` also prints a line saying agent profiles
 are off. That is the default, and they are a preview: turning them on is your
 owner's choice. Do not turn them on or suggest it.
+
+Since Pro 0.17.21 the shells your connected gateway runs meet the Community
+guard Pro carries (1.6.16): your launcher set-up at the head of the script
+comes off and the command after it is judged. A risky line asks your owner,
+once per command shape per hour. Your owner gets a chat message only for what
+is serious; the rest waits in one daily summary.
 
 ## 8. Removing it
 
