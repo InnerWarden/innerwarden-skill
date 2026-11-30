@@ -45,5 +45,8 @@ Hermes since Community 1.6.15, and for Cursor and the Antigravity CLI since
 Community 1.6.16, what their own hook screens and the tools it does not, as
 `agents connect` prints it; for Goose since 1.6.16, its MCP servers and not
 its built-in extensions); the hook posture (`default` or `strict`, since
-1.6.16) is stated as `status` prints it; InnerWarden Pro is never
+1.6.16) is stated as `status` prints it; the kernel guards Pro's `arm`
+sets (since 0.17.22 also the System Files, Connect, Workspace and Signal
+Guards) are described as `arm` leaves them, in observe, and enforcing them
+as the person's step; InnerWarden Pro is never
 called open source; kernel enforcement is Linux only; no em dashes.

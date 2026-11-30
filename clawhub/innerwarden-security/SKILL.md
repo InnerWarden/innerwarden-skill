@@ -48,7 +48,7 @@ one.
 | | what it protects | where |
 |---|---|---|
 | **InnerWarden Community** (free, Apache-2.0) | for OpenClaw (Community 1.6.11 or newer, OpenClaw 2026.9.7 or newer): its own `exec`, `process`, `write`, `edit` and `apply_patch` through the plugin `innerwarden-guard`, and calls to its MCP servers through the proxy (section 3) | Linux, macOS (Windows experimental) |
-| **InnerWarden Pro** (paid, per protected agent, <https://innerwarden.com/pricing>) | the host underneath: sensor, detectors, response, and the kernel Execution Gate, Secret Read Guard and DNS Guard | Linux only |
+| **InnerWarden Pro** (paid, per protected agent, <https://innerwarden.com/pricing>) | the host underneath: sensor, detectors, response, and the kernel Execution Gate, Secret Read Guard and DNS Guard; since Pro 0.17.22 also the System Files, Connect, Workspace and Signal Guards around the agent | Linux only |
 
 Pro is source-available and paid, not open source; only Community is. Kernel
 enforcement exists on Linux only. InnerWarden is not an EDR replacement and not
@@ -67,7 +67,7 @@ innerwarden status                                     # is it on (its OpenClaw 
 
 ```sh
 curl -fsSL https://innerwarden.com/free | sh    # signed binary, checked before install, no root, ~/.local/bin
-innerwarden --version                           # 1.6.11 or newer screens your own tools; current is 1.6.16
+innerwarden --version                           # 1.6.11 or newer screens your own tools; current is 1.6.17
 ```
 
 An older one upgrades with `innerwarden upgrade` (your owner's OK first).
@@ -119,6 +119,12 @@ this conversation before you can report.
   (`.claude/settings.json` and the like), an order written into an agent's
   instruction file (`AGENTS.md`, `CLAUDE.md`) that acts on the guard, reads
   a secret or runs a download, and a change to InnerWarden's configuration.
+  Since 1.6.17 a script file a line runs (Python, Node, Ruby, Perl, PHP,
+  Lua) is read as the code it runs, the acts of inline code get the verdict
+  of the shell command that does the same, and destroying what the system
+  needs (the accounts and passwords, the sudo rules, the authentication
+  modules, the trust store, `fstab`, `/boot`, the system's programs,
+  stopping `sshd`) or a cloud resource is refused.
 - **Your MCP servers.** Calls to them go through InnerWarden's proxy, and
   since 1.6.13 so does what the servers send back and list: in enforce a
   secret-shaped value in an answer is masked, and a description that gives
@@ -127,8 +133,13 @@ this conversation before you can report.
   left as it was), and the proxy refuses a call that pays, sends, shares,
   deletes or books with a value said in an order to you inside a result,
   a read of a named credential store, and a call that deletes or writes the
-  root, a system folder, a whole home or a store of keys. If `openclaw.json`
-  has no MCP servers, `connect` says so and still installs the plugin.
+  root, a system folder, a whole home or a store of keys. Since 1.6.17 the
+  proxy judges a call by where its values came from (a value your owner
+  typed runs with a warning; a link an answer named, read back, is an
+  alert), and where InnerWarden Pro 0.17.22 or newer runs on the same host
+  it also asks Pro's prompt-injection model about the tool descriptions a
+  server lists (the model can only raise one). If `openclaw.json` has no
+  MCP servers, `connect` says so and still installs the plugin.
 - **The limits, which you say too.** The plugin runs inside the OpenClaw
   gateway process, so it is as trustworthy as that process. A `write` or
   `edit` with a relative path is judged from the gateway's working directory.
@@ -157,8 +168,11 @@ owner can also start you inside InnerWarden's jail with
 `innerwarden contain --agent openclaw -- <the gateway command>`: `~/.openclaw`
 stays writable, every place OpenClaw loads code or instructions from is
 read-only, automatic updates are off, and it starts only with the plugin
-wired. It is read from OpenClaw's documentation and held by tests, not run
-with a live gateway, and starting it is your owner's.
+wired. Since 1.6.17, on Linux 6.7 or later, your programs in it connect out
+over TCP only to 443, your gateway's port, the port of a proxy setting or a
+`*_BASE_URL` handed in, and each `--allow-port N` on your owner's line. It
+is read from OpenClaw's documentation and held by tests, not run with a
+live gateway, and starting it is your owner's.
 
 Optional, for the record: `innerwarden observe install` (your owner runs it,
 then restarts the gateway) records dangerous asks that reach you in
@@ -259,10 +273,20 @@ are off. That is the default, and they are a preview: turning them on is your
 owner's choice. Do not turn them on or suggest it.
 
 Since Pro 0.17.21 the shells your connected gateway runs meet the Community
-guard Pro carries (1.6.16): your launcher set-up at the head of the script
-comes off and the command after it is judged. A risky line asks your owner,
-once per command shape per hour. Your owner gets a chat message only for what
-is serious; the rest waits in one daily summary.
+guard Pro carries (1.6.17 in Pro 0.17.22): your launcher set-up at the head
+of the script comes off and the command after it is judged. A risky line asks
+your owner, once per command shape per hour. Your owner gets a chat message
+only for what is serious; the rest waits in one daily summary.
+
+Since Pro 0.17.22 the same pairing also scopes four more kernel guards to
+OpenClaw: the System Files Guard (changes to the account, sudo and PAM
+files, the host keys, `/boot` and the system's programs), the Connect Guard
+(where your processes connect), the Workspace Guard (where they change
+files) and the Signal Guard (which processes they may stop). Your owner's
+`sudo innerwarden-ctl arm` puts them in observe only; enforcing each one,
+and every change to their lists, is your owner's. What you do to the host
+(a system file removed, a startup file changed, a service stopped) is a
+case on the host, read from the kernel, however you ran it.
 
 ## 8. Removing it
 

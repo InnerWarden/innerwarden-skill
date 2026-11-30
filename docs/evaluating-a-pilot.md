@@ -86,13 +86,16 @@ sudo innerwarden-ctl arm             # changes the machine; ask the person first
 ```
 
 **What `arm` will and will not do.** It puts the Execution Gate, the Secret
-Read Guard and the DNS Guard in observe, turns the userns guard straight to
-deny for the agent's cgroup (after rehearsing what it has recently observed),
-and turns the responder on in whatever mode
+Read Guard and the DNS Guard in observe (since Pro 0.17.22 also the System
+Files, Connect, Workspace and Signal Guards), turns the userns guard straight
+to deny for the agent's cgroup (after rehearsing what it has recently
+observed), and turns the responder on in whatever mode
 `sudo innerwarden-ctl config responder --mode observe|dry-run|live` set (it
-says "ON in DRY RUN" when that is the case). It never enforces the Execution
-Gate, the Secret Read Guard or the DNS Guard. Reaching enforcement there is a
-separate, deliberate sequence, and section 4 walks it.
+says "ON in DRY RUN" when that is the case). It never enforces any of the
+guards it puts in observe. Reaching enforcement there is a separate,
+deliberate sequence, and section 4 walks it. Since 0.17.22 it reads back
+every guard it set and exits non-zero, one `[FAIL]` line per guard, when one
+reads lower than it was set to.
 
 Two things to fix before you start, because they cost an hour each:
 
@@ -248,10 +251,11 @@ to be reshaped to get it past: report it.
 
 ## 4. Testing the host protection
 
-This is the paid half: three controls. The Execution Gate and the Secret Read
-Guard live in the kernel; the DNS Guard is a resolver on `127.0.0.1:53` that
-the agent's lookups are routed to. Each one denies, and each one can be proven
-to deny rather than assumed.
+This is the paid half: three controls, and since Pro 0.17.22 four more
+around the agent (4e). The Execution Gate and the Secret Read Guard live in
+the kernel; the DNS Guard is a resolver on `127.0.0.1:53` that the agent's
+lookups are routed to. Each one denies, and each one can be proven to deny
+rather than assumed.
 
 **Two invariants that are not negotiable.** The product enforces the first; the
 second is enforced for the Execution Gate and is your discipline for the rest:
@@ -270,6 +274,10 @@ sudo innerwarden-ctl agent kernel disarm
 sudo innerwarden-config-sign secret-guard disarm --apply
 sudo innerwarden-config-sign userns-guard disarm --apply
 sudo innerwarden-config-sign dns-guard disarm
+sudo innerwarden-config-sign system-guard disarm --apply      # the four since 0.17.22
+sudo innerwarden-config-sign connect-guard disarm --apply
+sudo innerwarden-config-sign workspace-guard disarm --apply
+sudo innerwarden-config-sign signal-guard disarm --apply
 ```
 
 ### 4a. Execution Gate: nothing runs without prior authorisation
@@ -389,6 +397,33 @@ Pro 0.17 added a second way in, for Claude Code started in the free CLI's jail
 Private files and DNS per agent, behind one switch. The sequence (`watch`,
 `review`, `on`, and `agent kernel check` to prove each part refuses) is in
 [`managing-pro.md`](managing-pro.md). It covers `claude-code` only today.
+
+### 4e. The guards around the agent (Pro 0.17.22)
+
+The System Files Guard (the agent's changes to the account, sudo and PAM
+files, the host keys, `/boot` and the system's programs), the Connect Guard
+(where it connects), the Workspace Guard (where it changes files) and the
+Signal Guard (which processes it may stop). `arm` puts them in observe;
+let the agent do its real work, then read what enforce would have refused
+(each `rehearse` reads the last hour; `--window <seconds>` reads further
+back):
+
+```sh
+sudo innerwarden-config-sign system-guard rehearse
+sudo innerwarden-config-sign connect-guard rehearse      # proposes the list the work needs; --accept writes it (the person's)
+sudo innerwarden-config-sign workspace-guard rehearse
+sudo innerwarden-config-sign signal-guard rehearse
+sudo innerwarden-config-sign workspace-guard status      # mode, scope, list size, the kernel's counters, what it does not judge
+```
+
+Enforcing each one (`<guard> arm --apply`) is the person's. The Connect,
+Workspace and Signal Guards refuse to enforce until the kernel counted an
+observe window with nothing off the list, no record lost and no pass
+unread. The proof is the same shape as 4b: from inside the guarded cgroup,
+a change the guard covers fails with `Operation not permitted` and is an
+incident; the same change outside the cgroup still works. On a host where
+the free CLI's hook screens the agent, read the Workspace Guard's note
+about the hook's record in [`managing-pro.md`](managing-pro.md) first.
 
 ---
 

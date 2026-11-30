@@ -14,6 +14,7 @@ platform limit on day three.
 | **InnerWarden Pro host layer** (paid) | full | no | no |
 | eBPF sensor, host detectors, correlation, response | yes | no | no |
 | Kernel Execution Gate, Secret Read Guard, DNS Guard, anti-tamper watchdog | yes | no | no |
+| System Files, Connect, Workspace and Signal Guards around the agent (Pro 0.17.22) | yes | no | no |
 | Per-agent kernel controls (Programs, Private files, DNS per agent) | Claude Code in a jail | no | no |
 
 The free guardrail is the same product on all three (Windows is experimental).
@@ -35,7 +36,9 @@ the host layer underneath, the part that watches the machine itself.
 The eBPF sensor needs a reasonably recent Linux kernel and root or `CAP_BPF`.
 Detection, correlation and response work on any such kernel.
 
-The **kernel Execution Gate** additionally needs `bpf` in the active LSM stack:
+The **kernel Execution Gate**, and since Pro 0.17.22 the System Files,
+Connect, Workspace and Signal Guards, additionally need `bpf` in the active
+LSM stack:
 
 ```sh
 grep bpf /sys/kernel/security/lsm
@@ -50,6 +53,11 @@ untrusted program at the end of exec instead.
 
 This matters for cloud images: many distributions ship without `bpf` in the
 stack. Check it before you plan a demo around the gate.
+
+The free CLI's jail on Linux limits its programs' outgoing TCP to the ports
+the agent declares since Community 1.6.17; that needs Linux 6.7 or later
+(Landlock). On an older kernel the jail says so when it starts and shares
+every port.
 
 ## Where the agent is running
 

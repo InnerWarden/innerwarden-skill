@@ -51,7 +51,10 @@ the sudo rules, a crontab or a stored credential, and since 1.6.15 holds for
 review a line with a part it cannot read where that part decides what runs.
 Since 1.6.16 lowering the guard needs a person at a terminal, and an
 enforcing hook refuses an agent that changes the guard's configuration or
-writes a project's agent settings. It is a guard that
+writes a project's agent settings. Since 1.6.17 it reads a script a line
+runs as the code it runs, and refuses in both postures destroying what the
+system needs (accounts, sudo rules, `/boot`, the system's programs,
+stopping `sshd`) and a cloud resource. It is a guard that
 reads text, and its
 [limits are written down](https://github.com/InnerWarden/inner-warden/blob/main/docs/features.md#the-guard-and-its-own-switches).
 
@@ -118,7 +121,7 @@ no account, and no service has to be reachable for the guard to work.
 | | protects | platforms |
 |---|---|---|
 | **InnerWarden Community** (free, Apache-2.0) | the agent: commands and tool calls | Linux, macOS; Windows experimental |
-| **InnerWarden Pro** (paid, per protected agent) | the host underneath: its own sensor, detectors, correlation, response, and the kernel Execution Gate, Secret Read Guard and DNS Guard | Linux |
+| **InnerWarden Pro** (paid, per protected agent) | the host underneath: its own sensor, detectors, correlation, response, and the kernel Execution Gate, Secret Read Guard and DNS Guard; since Pro 0.17.22 also the System Files, Connect, Workspace and Signal Guards around the agent | Linux |
 | **Enterprise** | Pro for fleets, scoped with InnerWarden | as Pro |
 
 Pro adds its own tools beside the same `innerwarden` command. Adding a licence

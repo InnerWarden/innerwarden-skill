@@ -136,7 +136,11 @@ OpenClaw loads code or instructions from at its next start (its config,
 `.env`, plugins, hooks, skills and its workspaces'). It sets
 `OPENCLAW_NO_AUTO_UPDATE=1` and starts only with the guard plugin wired; the
 plugin keeps its own mode. This is read from OpenClaw 2026.9.7's
-documentation and held by tests; it was not run with a live gateway.
+documentation and held by tests; it was not run with a live gateway. Since
+1.6.17, on Linux 6.7 or later, the jail's programs connect out over TCP only
+to 443, OpenClaw's gateway, the port of a proxy setting or a `*_BASE_URL`
+handed in, and each `--allow-port N` on the person's line (`--allow-net`
+opens every port).
 
 **Removing it**: `innerwarden agents disconnect openclaw` (the person's) takes
 the plugin out as well as the proxy wrapping. Run it, and restart the
@@ -172,7 +176,9 @@ sudo innerwarden-ctl agent connect --unit <OpenClaw's systemd unit>   # a user u
 
 pairs the gateway's unit with the host, so the Execution Gate and the userns
 guard (and the Secret Read Guard, while it is kept on) are scoped to OpenClaw
-and follow it across restarts. The DNS Guard is scoped separately
+and follow it across restarts; since Pro 0.17.22 so are the System Files,
+Connect, Workspace and Signal Guards, which share the Execution Gate's
+scope. The DNS Guard is scoped separately
 (`sudo innerwarden-config-sign dns-guard scope-agent --pid <PID> --apply`).
 Armed in enforce, the Execution Gate refuses, in the kernel, a program
 OpenClaw's processes try to run that was not authorised in advance, whichever
@@ -185,7 +191,7 @@ a week of watching, not part of the install. Since Pro 0.17.19 `connect` also
 prints a line saying agent profiles are off: that is the default, they are a
 preview, and turning them on is the person's choice, not yours. Since Pro
 0.17.21 the shells OpenClaw's own service runs meet the Community guard Pro
-carries (1.6.16): OpenClaw's launcher set-up at the head of the script comes
+carries (1.6.17 in Pro 0.17.22): OpenClaw's launcher set-up at the head of the script comes
 off and the command after it is judged, and a risky line asks the person once
 per command shape per hour. The per-agent
 controls for jailed agents (Programs, Private files, DNS per agent) cover

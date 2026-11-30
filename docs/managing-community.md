@@ -58,9 +58,14 @@ changes the guard's configuration (`notify` with a channel, `llm set`,
 port or its unit, edits its user units, writes onto its files from inline
 code, writes a project's agent settings (`.claude/settings.json` and the
 like) with any tool, or writes an order into an agent's instruction file
-(`CLAUDE.md`, `AGENTS.md`). The rest of the list, and what ordinary work it
-costs, is in [`../SKILL.md`](../SKILL.md), "You are inside the thing being
-guarded".
+(`CLAUDE.md`, `AGENTS.md`). Since 1.6.17 it reads a script file a line runs
+(Python, Node, Ruby, Perl, PHP, Lua) as the code it runs, judges the acts of
+inline code as the shell commands that do the same, and refuses in both
+postures destroying what the system needs (the accounts and passwords, the
+sudo rules, the authentication modules, the trust store, `fstab`, `/boot`,
+the system's programs, stopping `sshd`) and a cloud resource destroyed. The
+rest of the list, and what ordinary work it costs, is in
+[`../SKILL.md`](../SKILL.md), "You are inside the thing being guarded".
 
 | You may run it | Only the person runs it, in their own terminal |
 |---|---|
@@ -68,7 +73,7 @@ guarded".
 | `allow --list`, `mute --list`, every `--help` | `innerwarden agents disconnect` |
 | `innerwarden agents connect <agent>`, with or without `--strict` (enforce, only when the person chose it) | `innerwarden install <agent> --monitor`, and `--guard` (1.6.16) |
 | `innerwarden enforce`, `innerwarden install claude-code` (same condition) | `innerwarden dry-run` (back to monitor) |
-| `innerwarden contain --dry-run -- <command>` | `innerwarden contain ...` (starting a jail, `--pass-env` and `--writable-user-bin` included), `contain --accept-project-files` (1.6.16) |
+| `innerwarden contain --dry-run -- <command>` | `innerwarden contain ...` (starting a jail, `--pass-env`, `--writable-user-bin` and, since 1.6.17, `--allow-port` and `--allow-net` included), `contain --accept-project-files` (1.6.16) |
 | `innerwarden upgrade --check` | `innerwarden allow "<glob>"`, `innerwarden mute <rule>` |
 | | `innerwarden notify` with a channel, `innerwarden llm set`, `llm set-key`, `innerwarden setup` (refused to an agent since 1.6.16) |
 | | `innerwarden mcp approve`, `innerwarden mcp forget` (1.6.15) |
@@ -297,6 +302,20 @@ Since 1.6.16, on Linux:
   with the guard plugin wired. Read from OpenClaw's documentation and held
   by tests; not run with a live gateway.
 
+Since 1.6.17, on Linux 6.7 or later (Landlock), a jail's programs connect
+out over TCP only to the ports the agent declares: 443 (its model), the
+port of a proxy setting or a `*_BASE_URL` handed in, OpenClaw's gateway,
+and each `--allow-port N` on the person's line; `--allow-net` opens every
+port. The rule is by port, not by host, and UDP is not limited. A local
+model or an MCP server on another port needs `--allow-port N`. On an older
+kernel the jail says so when it starts and shares every port. A Linux jail
+also keeps `~/.config` read-only.
+
+Since 1.6.17, on both platforms, every jail hides the credentials the
+guard's hook never opens (`~/.kube`, `~/.docker`, `~/.config/gcloud`,
+`~/.config/gh/hosts.yml`, cargo's token, other agents' logins) and shows its
+hook the person's posture (`agents connect`), read-only.
+
 On both platforms, since 1.6.16 each jail has a `~/.claude` of its own for
 the project, with the person's settings as read-only copies, and a jail does
 not start where their or the project's settings may turn the hook off. A
@@ -350,6 +369,16 @@ refused in `guard` and `kill`. In `guard`, a call that acts and was refused
 only because a rule matched the tool's name or its argument names is now
 forwarded with a warning and recorded; `--mode strict` keeps that refusal.
 None of these is yours to reshape: report the refusal to the person.
+
+Since 1.6.17 the proxy judges a call by where its values came from: a value
+the person typed, or one a call carries for an act the prompt names, runs
+with a warning where the hook warns; a link an answer named, read back by a
+tool that only reads, is an alert; a payment, a message or a share is told
+apart by where it goes. Where InnerWarden Pro 0.17.22 or newer runs on the
+same host, the proxy also asks Pro's prompt-injection model about the tool
+descriptions a server lists. The model can only raise: a raised description
+loses its help text and the tool stays listed and callable; with no model,
+the proxy uses its own rules.
 
 ## Upgrading
 

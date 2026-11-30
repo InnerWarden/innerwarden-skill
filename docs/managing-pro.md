@@ -10,7 +10,8 @@ the wrong one:
 - `innerwarden-ctl`: status, arming, the Execution Gate, per-agent kernel
   controls, the responder, the dashboard, upgrade, uninstall;
 - `innerwarden-config-sign`: the licence, the Secret Read Guard, the DNS Guard,
-  and the Execution Gate's allowlist tooling.
+  since 0.17.22 the System Files, Connect, Workspace and Signal Guards, and
+  the Execution Gate's allowlist tooling.
 
 `innerwarden host <command>` forwards to the host layer from the free CLI.
 Almost everything needs `sudo`. Read `--help` on the host rather than any list,
@@ -32,7 +33,9 @@ and never answer for the person with `--yes`, `--confirm` or
 `--accept-idle-agent`.
 
 You may read everything (`get status`, `arm --check`, `doctor`, `license
-status`, `exec-gate status`, `dashboard`), and you may help the person decide
+status`, `exec-gate status`, `dashboard`, and since 0.17.22 the `status` and
+the `rehearse` without `--accept` of `system-guard`, `connect-guard`,
+`workspace-guard` and `signal-guard`), and you may help the person decide
 what to turn on.
 
 ## Is it healthy?
@@ -82,6 +85,35 @@ alerts and decoy logins no longer send a message of their own, so a quieter
 chat after the upgrade is by design. The webhook still gets each incident at
 or above its `min_severity`.
 
+**What the agent does to the host is a case** (since 0.17.22). A file the
+system depends on removed (the account files, sudo and PAM, what the host
+boots from, the system's programs, and down the list to other files under
+`/etc` and `/var/log`), a line planted in a shell startup file in a home,
+and a process stopped that the sender did not start (High for a system
+service, Critical for the SSH server) are incidents, judged from the
+kernel's record of the effect: the same act typed inline, written to a
+script or run from an interpreter is the same incident.
+
+**No model verdict closes a case** (since 0.17.22). The on-device model, or
+the person's own provider, orders the cases and adds its view (the Cases
+list puts what waits for a person first, then the model's order, then
+severity), and it may still ask the person or run what the person granted.
+A model's dismiss, ignore or watch is kept as its view and closes nothing:
+the case is handled as it would be with no model, by evidence, time or a
+person.
+
+**A finding a declared task explains** (since 0.17.22). A Medium or Low
+finding that no rule decides used to close on a clock. Now, when the
+kernel's records show that it came from a task the host declared (a system
+unit, by its `ReadWritePaths=` and `IPAddressAllow=`, or the paired agent,
+by its Connect and Workspace Guard lists), from that task's own process tree
+and inside what it declared, it is resolved by that reason, and the case
+says "Explained by". A fact of impact, a Critical finding and anything that
+interrupts a person are never explained away. It is
+`[explain] mode` in `/etc/innerwarden/agent.toml`: `resolve` (the default),
+`annotate` (keeps the explanation and closes nothing) or `off`. Changing it
+is the person's.
+
 ## Web server logs
 
 The sensor reads nginx's access log and, since 0.17.21, Caddy's JSON access log
@@ -127,7 +159,8 @@ would send.
 
 **If a licence expires or is invalid, the host does not stop.** It drops to
 free mode within about a minute: the paid controls (Execution Gate, Secret Read
-Guard, DNS Guard enforce, userns guard) turn off, and a High "Licence: Free
+Guard, DNS Guard enforce, userns guard and, since 0.17.22, the guards around
+the agent) turn off, and a High "Licence: Free
 Mode" alert goes out. Warnings come 14 and 7 days before expiry. A valid
 licence brings them back within a minute, with no restart. A licence file the
 person downloads by hand (from <https://innerwarden.com/account>) is installed
@@ -239,13 +272,25 @@ sudo innerwarden-ctl arm            # changes the machine; the person decides an
 ```
 
 `arm` puts the Execution Gate, the Secret Read Guard and the DNS Guard in
-observe, turns the userns guard straight to deny for the agent's cgroup (after
-rehearsing what it has recently observed), and turns the responder on in the
-mode set above. It never enforces the Execution Gate, the Secret Read Guard or
-the DNS Guard. With no AI agent running it says there is nothing to scope to;
-start the agent, then re-run. It also lays a verified copy of the free CLI
-that the gate trusts, so the agent's hook keeps working once the gate enforces
-(`sudo innerwarden-ctl agent pin-guard-cli --pid <PID>` does it on its own).
+observe (since 0.17.22 also the System Files, Connect, Workspace and Signal
+Guards, each after a rehearsal), turns the userns guard straight to deny for
+the agent's cgroup (after rehearsing what it has recently observed), and
+turns the responder on in the mode set above. It never enforces any of the
+others; for each guard it puts in observe it prints the follow-up that
+enforces it, which is the person's. With no AI agent running it says there
+is nothing to scope to; start the agent, then re-run. It also lays a
+verified copy of the free CLI that the gate trusts, so the agent's hook
+keeps working once the gate enforces
+(`sudo innerwarden-ctl agent pin-guard-cli --pid <PID>` does it on its own),
+and since 0.17.22 it trusts, by path, the free CLI copy of every connected
+agent's account that only root can change and that verifies as the signed
+free release; a copy another account can replace is not trusted.
+
+Since 0.17.22 `arm` also reads back every guard it set: a guard that now
+reads lower than it was set to, or cannot be read, is one `[FAIL]` line and
+a non-zero exit. An `arm` with nothing to do exits 0. On a free install
+(no licence and no `innerwarden-config-sign`) it pairs the agent and says,
+on one `agent scope` line, why nothing is scoped, instead of failing.
 
 ### The Execution Gate for one process
 
@@ -313,6 +358,67 @@ high-confidence malicious; **unknown domains still resolve**, so it is not an
 allowlist of destinations. It has no default domain list today: add the
 domains that matter. Enforce needs a licence.
 
+Since 0.17.22 a folder the Secret Read Guard protects (`arm` declares
+`/root/.ssh` and `/etc/ssh`) protects the secret files directly inside it,
+any name except public keys (`*.pub`), `config`, `known_hosts`,
+`authorized_keys`, `ssh_config`, `sshd_config` and `moduli`; listing the
+folder is not refused. A secret file created there later is added by the
+agent's next maintenance pass. Inside the agent's scope its own `ssh` is
+refused the private keys (give it an agent socket) and still reads its
+configuration and known hosts; `sshd` and everything outside the scope are
+untouched.
+
+### The guards around the agent (since 0.17.22)
+
+Four more kernel guards, scoped to the Execution Gate's agent cgroups (an
+empty scope guards nothing; never the whole host). Each one is off, in
+observe (records what enforce would refuse, refuses nothing) or in enforce.
+The Connect and Workspace Guards' `status` and `arm` say what they do not
+judge (a descriptor opened before arming among them).
+
+- **System Files Guard** (`system-guard`): the agent cannot change the
+  account, sudo and PAM files, the host keys, `/boot` and the system's
+  programs and libraries (a fixed list; shell startup files stay a
+  detection).
+- **Connect Guard** (`connect-guard`): the agent connects only to the
+  destinations on its list (address and port), and not to protected local
+  sockets: the container engines, systemd's and the system bus's, snapd's,
+  libvirt's.
+- **Workspace Guard** (`workspace-guard`): the agent changes files only
+  under its allowed folders, never a protected file such as a shell startup
+  file, `.ssh`, `.gnupg` or a user unit in an allowed home. InnerWarden's
+  own files (the free hook's posture and record, Pro's configuration) are
+  never proposed or allowed, and a refusal there is an attempt on the
+  protection that reaches the person.
+- **Signal Guard** (`signal-guard`): the agent stops only its own processes.
+  A signal that ends or stops a process outside its scope is refused unless
+  that process's cgroup is on the list (`/system.slice/x.service`);
+  InnerWarden's own processes and the host's init never are.
+
+```sh
+sudo innerwarden-config-sign system-guard status
+sudo innerwarden-config-sign system-guard rehearse                    # what enforce would refuse; changes nothing
+sudo innerwarden-config-sign workspace-guard status                   # the same verbs for connect-guard and signal-guard
+sudo innerwarden-config-sign workspace-guard rehearse                 # the entries the agent's work needs; --accept writes them
+sudo innerwarden-config-sign workspace-guard allow <folder> --apply   # the PERSON's: one more entry (without --apply it only prints)
+```
+
+`arm` puts all four in observe. Enforcing one is the person's step, after
+watching a window of real work: `system-guard arm --apply`, and for the
+other three `<guard> arm --apply`, which is refused until the kernel counted
+an observe window (300 seconds by default) with nothing off the list, no
+record lost and no pass unread. Accepting a rehearsal (`--accept`),
+`allow`, `forget` and `arm --accept-refusals` widen what the agent may do,
+so they are the person's too. Arming needs the licence; disarming never
+does. A refusal is an incident; five in ten minutes in one unit is one
+Critical that asks a person.
+
+On a host where the free CLI's hook screens the agent, the Workspace Guard
+in enforce refuses the hook's writes to its own folder too: the hook keeps
+deciding, but it writes no decision record there and says so on stderr, so
+`innerwarden graph` on that host misses those decisions. The rehearsal and
+`arm` print a note saying so.
+
 ### The safety valves
 
 Turning a control off never depends on the licence, and the person can do it
@@ -324,6 +430,10 @@ sudo innerwarden-ctl agent kernel disarm
 sudo innerwarden-config-sign secret-guard disarm --apply   # without --apply it only prints
 sudo innerwarden-config-sign userns-guard disarm --apply   # the one `arm` puts in deny
 sudo innerwarden-config-sign dns-guard disarm
+sudo innerwarden-config-sign system-guard disarm --apply      # since 0.17.22; without --apply it only prints
+sudo innerwarden-config-sign connect-guard disarm --apply
+sudo innerwarden-config-sign workspace-guard disarm --apply
+sudo innerwarden-config-sign signal-guard disarm --apply
 ```
 
 ## OpenClaw and other agents run as services
@@ -335,13 +445,15 @@ sudo innerwarden-ctl agent connect --unit <systemd unit>
 pairs an agent that runs as a systemd unit (a user unit too, such as OpenClaw's
 gateway) with the host, so the Execution Gate and the userns guard (and the
 Secret Read Guard, while it is kept on) are scoped to it and follow it across
-restarts and reboots. The DNS Guard is scoped separately, with
+restarts and reboots; since 0.17.22 so are the System Files, Connect,
+Workspace and Signal Guards, which share the Execution Gate's scope. The DNS
+Guard is scoped separately, with
 `dns-guard scope-agent --pid <PID> --apply`. See [`openclaw.md`](openclaw.md)
 for what that does and does not cover.
 
 **A paired agent's own shells meet the guard** (since 0.17.21). Pro screens a
 shell the paired agent's own service runs with the Community guard it carries,
-now 1.6.16. A risky line asks the person, once per command shape per hour; a
+1.6.17 in Pro 0.17.22. A risky line asks the person, once per command shape per hour; a
 line the guard refuses that ran is a case that reaches the person, and so is
 a shell the guard did not screen.
 
@@ -386,8 +498,22 @@ sudo innerwarden-ctl upgrade --version <TAG>   # move onto a specific release ta
 
 Re-running the installer also upgrades. Neither upgrades an existing free CLI:
 the person runs `innerwarden upgrade` as their own user. Keep the free CLI at
-1.6.3 or newer with Pro 0.17.21; from 1.6.16 it also tells Pro when its mode
-was switched and how many lines it could not record.
+1.6.3 or newer with Pro 0.17.22; from 1.6.16 it also tells Pro when its mode
+was switched and how many lines it could not record, and from 1.6.17 its MCP
+proxy asks Pro's prompt-injection model about the tool descriptions a server
+lists.
+
+Since 0.17.22 the installer and the end of every `upgrade` record the free
+CLI copies that only root can change and that verify as the signed free
+release, so root running the product's own free CLI is not raised as an
+untrusted execution. After the person reinstalls the free CLI, or on a host
+with no route out (from the release's `.sha256` and `.sig` files copied over,
+in the `guard-v<version>/` layout an offline bundle keeps):
+
+```sh
+sudo innerwarden-ctl agent verify-free-cli
+sudo innerwarden-ctl agent verify-free-cli --sidecars <dir>
+```
 
 An upgrade or a re-run of the installer needs nothing more for the watchdog.
 If the person replaced only the agent binary (their own build, a hot fix),
@@ -422,6 +548,10 @@ sudo innerwarden-ctl agent kernel disarm
 sudo innerwarden-config-sign secret-guard disarm --apply
 sudo innerwarden-config-sign userns-guard disarm --apply
 sudo innerwarden-config-sign dns-guard disarm
+sudo innerwarden-config-sign system-guard disarm --apply      # the four since 0.17.22
+sudo innerwarden-config-sign connect-guard disarm --apply
+sudo innerwarden-config-sign workspace-guard disarm --apply
+sudo innerwarden-config-sign signal-guard disarm --apply
 innerwarden agents disconnect --all            # as the user, while the binary exists
 sudo innerwarden-ctl uninstall --dry-run       # what will go
 sudo innerwarden-ctl uninstall --purge --yes   # --purge also removes config, data, the boot change and tagged firewall rules
