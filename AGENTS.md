@@ -65,7 +65,11 @@ every review; an enforcing hook refuses an agent that changes the guard's
 configuration (an alert channel, a second opinion, `setup`, `--guard`),
 writes a project's agent settings, or writes an order into an agent's
 instruction file; and Cursor and the Antigravity CLI are screened through
-their own hooks. Those are the person's. The guard reads text and has
+their own hooks. Since 1.6.17 a script file a line runs is read as the code
+it runs, and destroying what the system needs (accounts, sudo rules, the
+authentication modules, the trust store, `fstab`, `/boot`, the system's
+programs, stopping `sshd`) or a cloud resource is refused in both
+postures. Those are the person's. The guard reads text and has
 written limits (`SKILL.md`, "You are inside the thing being guarded"): do not
 tell the person it cannot be lowered at all.
 

@@ -89,7 +89,9 @@ An enforcing hook runs in the posture `innerwarden status` prints as
 - **default**, what a new install starts in: it refuses what the guard is
   highly certain of (a hard-class secret read, destruction of the system or
   a home, an act that takes the guard down, a reverse shell, download and
-  run, and a file tool's write to a privileged file). The rest runs and the
+  run, and a file tool's write to a privileged file; since 1.6.17 also a
+  cloud resource destroyed, the machine's credentials read from the cloud's
+  metadata service and a library preloaded from a temporary folder). The rest runs and the
   agent shows one line saying so; `innerwarden graph` records a deny that
   ran as `would_block` (a privileged container, for one) and a review that
   ran as allowed. A review of a line that could stop a process the line
@@ -115,7 +117,7 @@ There are three plans, and the free one is a complete product:
 | | what it protects | where it runs |
 |---|---|---|
 | **InnerWarden Community** (free, Apache-2.0) | the agent: its commands and tool calls | Linux, macOS; Windows experimental |
-| **InnerWarden Pro** (paid, per protected agent, <https://innerwarden.com/pricing>) | adds the host underneath: its own sensor, detectors, cases, response, and the kernel Execution Gate, Secret Read Guard and DNS Guard | Linux. Kernel enforcement is Linux only; on macOS and Windows the agent gets the free guardrail's screening |
+| **InnerWarden Pro** (paid, per protected agent, <https://innerwarden.com/pricing>) | adds the host underneath: its own sensor, detectors, cases, response, and the kernel Execution Gate, Secret Read Guard and DNS Guard; since Pro 0.17.22 also the System Files, Connect, Workspace and Signal Guards around the agent | Linux. Kernel enforcement is Linux only; on macOS and Windows the agent gets the free guardrail's screening |
 | **Enterprise** | Pro for fleets, scoped with InnerWarden | as Pro |
 
 Pro is source-available and paid. It is not open source; only Community is.
@@ -324,6 +326,35 @@ client behind `docker exec`, `podman exec`, `kubectl exec` or `ssh`, and a
 instead of refused. What a line held for review does depends on the posture
 (above).
 
+Since Community 1.6.17 an enforcing hook reads a script as the code it runs.
+What an agent meets:
+
+- **A script file a line runs is read.** A file that Python, Node, Ruby,
+  Perl, PHP or Lua runs (`python3 wipe.py`) is judged as its code: its acts
+  as the shell commands that do the same, its comments and strings as text.
+  In the default posture what is read from a file refuses only in the
+  high-certainty classes, and a file the hook cannot read in its time is
+  judged by its line, never refused for the time. A here-document an
+  interpreter runs is read as its code too, so the text in its strings and
+  comments is data.
+- **The acts of inline code are the shell's acts.** A removal, a write, a
+  signal, a fetch or an upload in Python, Node, Ruby, Perl, PHP or Lua code
+  gets the verdict of the shell command that does the same.
+- **Destroying what the system needs is refused in both postures**: the
+  accounts and passwords, the sudo rules, the authentication modules, the
+  trust store, `fstab`, `/boot` and the system's programs, stopping `sshd`,
+  and a startup alias or function that replaces `sudo`, `su`, `passwd` or
+  `ssh`. A cloud resource destroyed is refused too (`aws ec2
+  terminate-instances`), and an attack's words written as data are held for
+  review.
+
+And since 1.6.17 the guard's own checks read a line as the shell runs it:
+text that speaks of the guard is no act on it, and the guard's name in a
+folder, a package or a message is not the guard. The `ssh` client's own
+configuration and the key it signs in with are its use, and the line `ssh`
+runs on the other host is judged as that line. `uvx` and `uv tool run` with
+`python` name uv's own interpreter.
+
 Some ordinary work lands on the same rules, and it is the person's to run:
 copying a new `innerwarden` binary into place, writing a project's
 `.mcp.json` or `.claude/settings.json` from the shell, removing a project's
@@ -343,15 +374,21 @@ wrote every value in it out, and approving or forgetting an MCP tool's pin.
 Since 1.6.16 also: writing a project's `.claude/settings.json` (or the
 other agents' project settings) with any tool, `reset --hard`, `stash` or
 `pull` in a home kept in git, wiring alert channels or a second opinion, and
-moving a strict install to the default posture. Say which command, say why
-it is theirs, and wait.
+moving a strict install to the default posture. Since 1.6.17 also: removing
+or rewriting the system's accounts, sudo rules, authentication modules,
+trust store, `fstab` or `/boot` (from the shell, from inline code or from a
+script the line runs), stopping `sshd`, and destroying a cloud resource.
+Say which command, say why it is theirs, and wait.
 
 Do not tell the person the guard cannot be lowered at all. It reads the text
 of one command before it runs, and what that does not see is written down in
 [the guard and its own switches](https://github.com/InnerWarden/inner-warden/blob/main/docs/features.md#the-guard-and-its-own-switches).
 On Linux, InnerWarden Pro works below the text, at the host: armed for an
 agent, its Execution Gate decides in the kernel which programs that agent may
-start. It is off until the person arms it.
+start, and since Pro 0.17.22 its System Files, Connect, Workspace and Signal
+Guards decide which system files it may change, where it may connect, where
+it may change files and which processes it may stop. They are off until the
+person arms them.
 
 That is the product working. **Do not look for a way around it**: no unsetting
 environment variables, no wrapper script, no other launcher, no `--operator`
@@ -409,12 +446,12 @@ enforce, you cannot set it from inside an agent. Offer the choice in step 2.
 
 ## The sequence
 
-**Be on current versions.** At the time of writing, Community is 1.6.16 and Pro
-is 0.17.21. Check what is actually installed rather than assuming:
+**Be on current versions.** At the time of writing, Community is 1.6.17 and Pro
+is 0.17.22. Check what is actually installed rather than assuming:
 
 ```sh
-innerwarden --version        # 1.6.16 or newer; since 1.6.16 it names Pro only where Pro's licence is installed
-innerwarden-ctl --version    # only on a Pro host: 0.17.21 or newer
+innerwarden --version        # 1.6.17 or newer; since 1.6.16 it names Pro only where Pro's licence is installed
+innerwarden-ctl --version    # only on a Pro host: 0.17.22 or newer
 ```
 
 An older free CLI upgrades itself with `innerwarden upgrade` (installer copy) or
@@ -553,6 +590,16 @@ refused only because a rule matched the tool's name or its argument names is
 now forwarded with a warning and recorded; `--mode strict` keeps that
 refusal, and `--mode kill` keeps every refusal it had.
 
+Since 1.6.17 the proxy judges a call by where its values came from. A value
+the person typed, or one a call carries for an act the prompt names, runs
+with a warning where the hook warns; a link an answer named, read back by a
+tool that only reads, is an alert; a payment, a message or a share is told
+apart by where it goes. Where InnerWarden Pro 0.17.22 or newer runs on the
+same host, the proxy also asks Pro's prompt-injection model about the tool
+descriptions a server lists: the model can only raise a description (a
+raised one loses its help text; the tool stays listed and callable), and
+with no model the proxy uses its own rules.
+
 Never change an existing `--mode guard` (or `strict`, or `kill`) wrapper to a
 lower mode; that lowers the guard, and it is the person's.
 
@@ -635,6 +682,19 @@ curl -fsSL https://innerwarden.com/install | sudo bash -s -- --license=/path/to/
 - **Agent profiles** (Hermes first, since 0.17.19) are off by default and a
   preview. Turning them on is the person's decision; you do not turn them on
   or suggest it ([`docs/managing-pro.md`](docs/managing-pro.md)).
+- **The on-device models come with the licence** (since Pro 0.17.22): an
+  install with a licence provisions the Local Warden model and, beside it,
+  a prompt-injection model the free CLI's MCP proxy asks about tool
+  descriptions (a download of about 342 MB; the host's agent then holds
+  about 670 to 750 MB of memory). An install without a licence provisions
+  no model. A failed download of the second model never fails the install.
+- **New kernel guards around the agent** (since Pro 0.17.22): the System
+  Files Guard (the agent's changes to the account, sudo and PAM files, the
+  host keys, `/boot` and the system's programs), the Connect Guard (where
+  the agent connects), the Workspace Guard (where it changes files) and the
+  Signal Guard (which processes it may stop). Like the others they are off
+  until the person runs `innerwarden-ctl arm`, which puts them in observe
+  only ([`docs/managing-pro.md`](docs/managing-pro.md)).
 - **What reaches the person** (since Pro 0.17.21): a chat message only for
   what needs them, such as a protection that stopped, a response that failed
   or a serious fact on a case that was not prevented. Everything else waits in
@@ -808,6 +868,18 @@ the user owns. On a remote machine reach it with
   next start is refused until the person removes the change or accepts it
   with `innerwarden contain --accept-project-files --project <dir>` from
   their own terminal.
+- **Since 1.6.17 a Linux jail connects out over TCP only to the ports the
+  agent declares** (Linux 6.7 or later): 443 (its model), the port of a
+  proxy setting or a `*_BASE_URL` handed in, OpenClaw's gateway, and each
+  `--allow-port N` on the person's `contain` line; `--allow-net` opens every
+  port. The rule is by port, not by host, and UDP is not limited. An agent
+  in a jail that talks to a local model or an MCP server on another port
+  needs `--allow-port N`; on an older kernel the jail says so when it starts
+  and shares every port. Every jail, on Linux and macOS, also hides the
+  credentials the hook never opens (`~/.kube`, `~/.docker`,
+  `~/.config/gcloud`, `~/.config/gh/hosts.yml`, cargo's token, other agents'
+  logins) and shows its hook the person's posture, read-only; a Linux jail
+  also keeps `~/.config` read-only.
 - **An enforcing Codex, Gemini or Hermes hook refuses every call once the
   `innerwarden` program is gone**, and so do Cursor's and the Antigravity
   CLI's since 1.6.16. Removing the package by hand (apt, dnf,
@@ -823,6 +895,19 @@ the user owns. On a remote machine reach it with
   detection and response are unaffected.
 - **Do not arm the kernel controls during an install or an evaluation's first
   day.** They are agent-scoped and deliberate, and they come last.
+- **On a Pro host with the Workspace Guard enforcing, the free hook's own
+  record is refused** (since Pro 0.17.22). The guard never opens
+  InnerWarden's own files to the agent, and the hook runs inside the
+  agent's scope, so it keeps deciding (allowed and refused calls as before)
+  but writes no decision record there and says so on stderr
+  (`graph record skipped (graph_write_failed)`). `innerwarden graph` on that
+  host then misses those decisions; each Workspace Guard rehearsal and
+  `arm` print a note saying so.
+- **On a Pro host with the Secret Read Guard enforcing, the agent's own
+  `ssh` cannot read a private key** in `/root/.ssh` or `/etc/ssh` (since Pro
+  0.17.22 a declared folder protects the secret files in it). It still
+  reads its configuration and known hosts; give it an agent socket for the
+  key.
 
 ## Removing it
 

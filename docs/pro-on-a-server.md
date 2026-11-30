@@ -112,8 +112,13 @@ Read every line of the answer before continuing:
   non-interactive SSH session, `-t` is forbidden here (step 3), and you must
   never ask the operator to give you their password. Hand them the login and
   the command from item 3 above, to run at the server's own prompt.
-- **Under ~2 GB free** is tight: the installer downloads an on-device model of
-  about 87 MB plus the binaries.
+- **Under ~2 GB free** is tight: with a licence the installer downloads an
+  on-device model of about 87 MB plus the binaries and, since 0.17.22, a
+  prompt-injection model of about 342 MB (370 MB on disk). With that model
+  loaded the host's agent holds about 670 to 750 MB of memory (about 1.4 GB
+  while it loads), where it held about 250 MB. An install without a licence
+  downloads no model. A failed download of the second model never fails the
+  install.
 - **The machine-id** matters only if the licence is host-bound. Keep it; step 2
   compares against it.
 
@@ -511,6 +516,10 @@ sudo innerwarden-ctl agent kernel disarm                   # every per-agent ker
 sudo innerwarden-config-sign secret-guard disarm --apply   # Secret Read Guard
 sudo innerwarden-config-sign userns-guard disarm --apply   # userns guard (arm puts it in deny)
 sudo innerwarden-config-sign dns-guard disarm              # DNS Guard
+sudo innerwarden-config-sign system-guard disarm --apply   # since 0.17.22: System Files Guard
+sudo innerwarden-config-sign connect-guard disarm --apply  # Connect Guard
+sudo innerwarden-config-sign workspace-guard disarm --apply  # Workspace Guard
+sudo innerwarden-config-sign signal-guard disarm --apply   # Signal Guard
 ```
 
 ---
@@ -530,6 +539,10 @@ sudo innerwarden-ctl agent kernel disarm
 sudo innerwarden-config-sign secret-guard disarm --apply
 sudo innerwarden-config-sign userns-guard disarm --apply
 sudo innerwarden-config-sign dns-guard disarm
+sudo innerwarden-config-sign system-guard disarm --apply      # the four since 0.17.22
+sudo innerwarden-config-sign connect-guard disarm --apply
+sudo innerwarden-config-sign workspace-guard disarm --apply
+sudo innerwarden-config-sign signal-guard disarm --apply
 innerwarden agents disconnect --all                  # as the user, while the binary exists
 sudo innerwarden-ctl uninstall --purge --yes         # --dry-run first shows what goes
 innerwarden uninstall                                # the free CLI, as the user who has it
@@ -568,7 +581,12 @@ and data stay in `/etc/innerwarden` and `/var/lib/innerwarden`.
   side does not need it: the installer provisions an on-device model
   (`[ai.warden] enabled = true`, `provider = "local_warden"`) and leaves the
   external `[ai]` disabled. Tell the operator the external provider is an
-  optional upgrade, not a missing step.
+  optional upgrade, not a missing step. Before 0.17.22 an OpenAI or Azure
+  OpenAI provider set to a gpt-5.x or o-series model failed every call (it
+  was sent a temperature those models refuse); since 0.17.22 it works when
+  the model id, or the Azure deployment's name, starts with `gpt-5`, `o1`,
+  `o3` or `o4`. Since 0.17.22, too, no model's verdict closes a case: it
+  orders the cases and keeps its view ([`managing-pro.md`](managing-pro.md)).
 - **The licence verbs are on `innerwarden-config-sign`, not `innerwarden-ctl`.**
   `innerwarden-ctl license` answers `unrecognized subcommand`;
   `innerwarden-config-sign license status` is the one that reports customer,

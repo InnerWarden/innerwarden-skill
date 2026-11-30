@@ -59,7 +59,12 @@ product and it is what most people run.
 host underneath: its own sensor, host detectors, cross-layer correlation,
 evidence-backed response, and the kernel Execution Gate, which, once enforcing,
 lets nothing the guarded agent starts execute unless it was authorised in
-advance (the host itself is never gated). Linux only. Its
+advance (the host itself is never gated). Since Pro 0.17.22 four more kernel
+guards around the agent decide which system files it may change, where it
+may connect, where it may change files and which processes it may stop, and
+what the agent did to the host (a system file removed, a startup file
+changed, a service stopped) is a case read from the kernel's record of the
+effect. Linux only. Its
 software is released under the name InnerWarden Active Defence.
 
 **Enterprise** is Pro for fleets, scoped with InnerWarden.
@@ -86,8 +91,12 @@ second, and the product is built around that fact.
 **Enforce refuses what it is sure of first.** Since Community 1.6.16 a new
 install enforces in a default posture: it refuses what the guard is highly
 certain of (a hard-class secret read, destruction of the system or a home,
-an act that takes the guard down, a reverse shell, download and run) and
-lets the rest run with a warning the agent shows, kept in the record. The
+an act that takes the guard down, a reverse shell, download and run; since
+1.6.17 also a cloud resource destroyed, the machine's credentials read from
+the cloud's metadata service and a library preloaded from a temporary
+folder) and lets the rest run with a warning the agent shows, kept in the
+record. Since 1.6.17 a script a line runs is read as the code it runs, so
+the same act typed inline or written to a file first gets the same verdict. The
 person chooses the strict posture, which refuses every deny and every
 review, with `innerwarden agents connect --strict`; an install from an
 earlier version stays strict. Every change of mode or posture is recorded
