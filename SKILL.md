@@ -81,10 +81,12 @@ for 24 hours, so the MCP proxy can ask whether a value came from the
 person's request; the answer is information only and never lets a refused
 call through.
 
-### Enforce has two postures, since Community 1.6.16
+### Enforce has two postures, and no agent ever waits for a person
 
 An enforcing hook runs in the posture `innerwarden status` prints as
-`Hook posture: default` or `Hook posture: strict`:
+`Hook posture: default` or `Hook posture: strict`. Since Community 1.6.18,
+in neither posture is a call put to the person and waited on: an agent
+nobody watches would stop there for good.
 
 - **default**, what a new install starts in: it refuses what the guard is
   highly certain of (a hard-class secret read, destruction of the system or
@@ -94,16 +96,20 @@ An enforcing hook runs in the posture `innerwarden status` prints as
   metadata service and a library preloaded from a temporary folder). The rest runs and the
   agent shows one line saying so; `innerwarden graph` records a deny that
   ran as `would_block` (a privileged container, for one) and a review that
-  ran as allowed. A review of a line that could stop a process the line
-  does not name, such as `xargs kill`, still asks.
-- **strict**: every deny is refused. `agents connect --strict` and
-  `install --strict` set it and refuse every review too (they wire
-  `--block-review`). An install wired before 1.6.16 keeps the strict
-  posture on upgrade, and there a review without `--block-review` asks the
-  person or is refused, by agent: Claude Code, the Antigravity CLI, Hermes
-  Agent, and Cursor for a shell command or an MCP call, ask; Codex CLI runs
-  it with a warning Codex shows; Gemini CLI, a Cursor file read and any
-  other agent refuse it.
+  ran as allowed. A review of the high-certainty class (a line that could
+  stop a process it does not name, such as `xargs kill`, for one) is refused
+  with its reason, and the agent goes on.
+- **strict**: every deny is refused, and a review of the high-certainty class
+  too; every other review runs with a warning, as reviews ran before 1.6.16.
+  An install wired before 1.6.16 keeps this posture on upgrade.
+  `agents connect --strict` and `install --strict` set it and refuse every
+  review as well (they wire `--block-review`).
+
+Community 1.6.16 and 1.6.17 put every review of a strict install to the
+person (Claude Code's permission prompt, Hermes' approval gate) or refused
+it, so an unattended agent on an install from before 1.6.16 stopped on its
+first review. If the person is on one of those, upgrade to 1.6.18 or later
+(`innerwarden upgrade`), or move to the default posture.
 
 `--strict` tightens, so it is yours to run once the person chose enforce.
 `--guard` moves a strict install to the default posture: it lowers the
@@ -446,11 +452,11 @@ enforce, you cannot set it from inside an agent. Offer the choice in step 2.
 
 ## The sequence
 
-**Be on current versions.** At the time of writing, Community is 1.6.17 and Pro
+**Be on current versions.** At the time of writing, Community is 1.6.18 and Pro
 is 0.17.22. Check what is actually installed rather than assuming:
 
 ```sh
-innerwarden --version        # 1.6.17 or newer; since 1.6.16 it names Pro only where Pro's licence is installed
+innerwarden --version        # 1.6.18 or newer; since 1.6.16 it names Pro only where Pro's licence is installed
 innerwarden-ctl --version    # only on a Pro host: 0.17.22 or newer
 ```
 
