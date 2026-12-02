@@ -67,7 +67,7 @@ innerwarden status                                     # is it on (its OpenClaw 
 
 ```sh
 curl -fsSL https://innerwarden.com/free | sh    # signed binary, checked before install, no root, ~/.local/bin
-innerwarden --version                           # 1.6.11 or newer screens your own tools; current is 1.6.17
+innerwarden --version                           # 1.6.11 or newer screens your own tools; current is 1.6.18
 ```
 
 An older one upgrades with `innerwarden upgrade` (your owner's OK first).
@@ -163,7 +163,9 @@ out of your tool list and refused until your owner runs
 
 Since 1.6.16 `innerwarden status` prints a `Hook posture:` line (`default`
 or `strict`). It applies to the hooks of other agents on the machine; your
-plugin keeps its own mode, monitor or enforce. On Linux, since 1.6.16 your
+plugin keeps its own mode, monitor or enforce. Since 1.6.18 no hook answer
+leaves those agents waiting for a person: a review runs with a warning, or is
+refused with its reason when it is of the high-certainty class. On Linux, since 1.6.16 your
 owner can also start you inside InnerWarden's jail with
 `innerwarden contain --agent openclaw -- <the gateway command>`: `~/.openclaw`
 stays writable, every place OpenClaw loads code or instructions from is
