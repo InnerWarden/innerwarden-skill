@@ -129,6 +129,26 @@ extends what it can do without changing anything you already learned.
 
 ---
 
+## In Claude Code: add it as a plugin
+
+```
+/plugin install innerwarden --marketplace InnerWarden/innerwarden-skill
+```
+
+Then ask Claude to protect your agents. The plugin carries this skill, so Claude
+reads the install procedure from here, asks you for what only you can supply,
+installs InnerWarden, and proves the guard is screening before it tells you it
+is done. The plugin itself adds no hook: the hook is the one
+`innerwarden agents connect` writes, so `innerwarden status` sees it, and
+disabling the plugin does not remove the guard. Updates: `/plugin update
+innerwarden@innerwarden`.
+
+On Claude Code before 2.1.275, add the marketplace first:
+`/plugin marketplace add InnerWarden/innerwarden-skill`, then
+`/plugin install innerwarden@innerwarden`.
+
+---
+
 ## If you would rather type it yourself
 
 ```sh
@@ -212,6 +232,7 @@ but nothing reaching it, `2` not installed, `3` installed but judging wrongly.
 | [`docs/evaluating-a-pilot.md`](docs/evaluating-a-pilot.md) | proving each layer works, for whoever decides |
 | [`docs/openclaw.md`](docs/openclaw.md) | what is screened for OpenClaw (its own tools through a plugin, its MCP servers through the proxy) and the plugin's limits |
 | [`clawhub/innerwarden-security/`](clawhub/innerwarden-security/SKILL.md) | the same skill, shaped for OpenClaw and published on ClawHub |
+| [`.claude-plugin/`](.claude-plugin/plugin.json) | the Claude Code plugin and its marketplace: this skill, installable with `/plugin install` |
 
 ---
 
