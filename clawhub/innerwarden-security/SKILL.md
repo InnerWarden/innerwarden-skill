@@ -79,16 +79,19 @@ If it is not found afterwards, `~/.local/bin` is not on PATH: call it as
 
 Put the choice to your owner:
 
-- **Monitor first (recommended for a week):** they run, in their own terminal,
-  `innerwarden agents connect openclaw --monitor`. It records and refuses
-  nothing.
-- **Enforce now:** you may run `innerwarden agents connect openclaw` and then
-  `innerwarden enforce`, once they have chosen it (`connect` alone leaves the
-  plugin in monitor).
+- **Default (recommended):** you may run `innerwarden agents connect openclaw`.
+  Since 1.6.19 it installs the plugin in the default posture, as every other
+  agent gets: the high-certainty class is refused with its reason, and every
+  other review runs with a warning, so you are never left waiting for a person.
+- **Monitor:** they run, in their own terminal,
+  `innerwarden agents connect openclaw --monitor`. It records what would be
+  refused and refuses nothing.
+- **Strict:** `innerwarden agents connect openclaw --strict` refuses every deny
+  and every review, as `--strict` wires the other agents' hooks.
 
-Either way `connect` installs the plugin `innerwarden-guard` in **monitor**
-(it records what enforce would refuse and refuses nothing) and wraps the local
-MCP servers in `~/.openclaw/openclaw.json`. Then your owner restarts the
+A plugin already installed in monitor stays in monitor after an upgrade; the
+owner moves it with `innerwarden enforce`. `connect` also
+wraps the local MCP servers in `~/.openclaw/openclaw.json`. Then your owner restarts the
 OpenClaw gateway ("Quit OpenClaw and start it again"): the gateway loads the
 plugin, and reads its mode, only when it starts. The same restart follows
 `innerwarden enforce` and `innerwarden dry-run`. Restarting it yourself ends

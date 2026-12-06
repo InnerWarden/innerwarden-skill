@@ -537,9 +537,11 @@ for them. Then put the choice to the person, in these words or close to them:
   postures" above); if the person wants every deny and every review
   refused, add `--strict`. Read back the `Hook posture:` line `connect`
   prints. For OpenClaw, `connect` puts its MCP servers in enforce and
-  installs the plugin for its own tools in monitor; `innerwarden enforce`,
-  which you may also run once the person chose enforce, turns the plugin's
-  refusals on.
+  installs the plugin for its own tools in the default posture (since 1.6.19;
+  before, in monitor). A plugin already in monitor stays in monitor through an
+  upgrade, and a `connect` that names no mode keeps the mode it finds;
+  `innerwarden enforce`, which you may run once the person chose enforce,
+  turns the plugin's refusals on.
 
 For Codex, Gemini and Hermes, since 1.6.15 `connect` writes the guard into
 the agent's own pre-tool hook, beside any MCP wrapping, and keeps the
