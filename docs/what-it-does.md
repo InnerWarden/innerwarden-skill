@@ -64,7 +64,9 @@ guards around the agent decide which system files it may change, where it
 may connect, where it may change files and which processes it may stop, and
 what the agent did to the host (a system file removed, a startup file
 changed, a service stopped) is a case read from the kernel's record of the
-effect. Linux only. Its
+effect. Since Pro 0.17.25 it signs what it ships and accepts (the release
+files, the licence, signed configuration, audit exports and the signals
+hosts share) with ML-DSA-87 (FIPS 204) together with Ed25519. Linux only. Its
 software is released under the name InnerWarden Active Defence.
 
 **Enterprise** is Pro for fleets, scoped with InnerWarden.

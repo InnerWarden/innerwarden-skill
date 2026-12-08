@@ -35,8 +35,8 @@ and never answer for the person with `--yes`, `--confirm` or
 You may read everything (`get status`, `arm --check`, `doctor`, `license
 status`, `exec-gate status`, `dashboard`, and since 0.17.22 the `status` and
 the `rehearse` without `--accept` of `system-guard`, `connect-guard`,
-`workspace-guard` and `signal-guard`), and you may help the person decide
-what to turn on.
+`workspace-guard` and `signal-guard`, and since 0.17.25 `config-signing
+status`), and you may help the person decide what to turn on.
 
 ## Is it healthy?
 
@@ -53,6 +53,15 @@ sudo innerwarden-ctl doctor         # per-area checks with the reason for each f
   not the exit code.
 - **Without sudo**, `get status`, `doctor` and `arm` say what they could not
   read rather than guessing.
+- **Since 0.17.25 `get status` and `doctor` print the cryptographic module
+  and its mode.** Every hash, signature and TLS handshake in the Pro binaries
+  goes through one module, AWS-LC; `doctor` runs its self-tests again and
+  checks the detection rules' version and count. A binary whose module fails
+  its integrity self-test does not start, and never falls back to another
+  library.
+- **Since 0.17.25 `get status` and `arm` say first when a unit still runs a
+  binary an upgrade replaced**, or when a free CLI the Execution Gate lists
+  is not the one it bound, and give the command that fixes it.
 
 ## What happened?
 
@@ -142,6 +151,14 @@ sudo innerwarden-config-sign license verify --license /path/to/license.txt   # c
 
 `innerwarden-ctl license` does not exist (`unrecognized subcommand`).
 
+**Two licence formats** (since 0.17.25). A new or renewed licence is signed
+with ML-DSA-87 (FIPS 204) together with Ed25519, and it needs both
+signatures. 0.17.25 reads both formats, and `license status` names the one
+it verified: `hybrid`, or `classical` (Ed25519 only, valid until it
+expires). The licence a host has now keeps working until it ends. 0.17.22
+and earlier do not read the new format, so every host is upgraded to
+0.17.25 before its next renewal.
+
 **Renewal looks after itself.** The installer enables a daily timer,
 `innerwarden-license-refresh.timer`, that fetches a newer licence from
 InnerWarden when there is one. To fetch one now:
@@ -183,6 +200,26 @@ sudo innerwarden-config-sign license install /path/to/license.txt
 It checks the signature, the host the licence is for and its expiry before it
 installs the file, never replaces a working licence that runs longer, and
 leaves the installed file as it was when it refuses.
+
+## Signed configuration and audit exports (since 0.17.25)
+
+A signed `agent.toml` and its trust anchor keep working after the upgrade
+with no change. Moving a host's configuration signature from Ed25519 alone
+to Ed25519 together with ML-DSA-87 uses the person's config-signing key, so
+it is the person's step; never ask for the key.
+
+```sh
+innerwarden-ctl config-signing status                                    # unsigned, classical-only or hybrid, and what to run
+sudo innerwarden-ctl --dry-run config-signing migrate --key-dir <dir>    # the steps it would take; changes nothing
+sudo innerwarden-ctl config-signing migrate --key-dir <dir>              # the PERSON's: the hybrid signature in one step
+```
+
+A host never ends a migration without a valid anchor, and a backup goes to
+`/var/backups/innerwarden-config-signing-<UTC>`. `migrate --rollback` puts
+a backup back and lowers the posture: only a person at a terminal. Audit
+exports and anchors are signed the same way, and `innerwarden-ctl audit
+verify` checks both halves (`--require-hybrid` refuses evidence signed with
+Ed25519 alone).
 
 ## The dashboard
 
@@ -291,6 +328,13 @@ reads lower than it was set to, or cannot be read, is one `[FAIL]` line and
 a non-zero exit. An `arm` with nothing to do exits 0. On a free install
 (no licence and no `innerwarden-config-sign`) it pairs the agent and says,
 on one `agent scope` line, why nothing is scoped, instead of failing.
+
+Since 0.17.25 `arm` also moves the InnerWarden guard plugin of OpenClaw
+(Community 1.6.19 or newer) from monitor to the default posture and reads
+it back; `arm --check` lists that step under what it turns on, so say it to
+the person before they run `arm`. `sudo innerwarden-ctl exec-gate disarm`
+restores the posture `arm` found, unless the person chose another since.
+The dashboard's protection status shows the posture in force.
 
 ### The Execution Gate for one process
 
@@ -413,6 +457,31 @@ so they are the person's too. Arming needs the licence; disarming never
 does. A refusal is an incident; five in ten minutes in one unit is one
 Critical that asks a person.
 
+**New ground since 0.17.25.** Every part below is off until `arm`, and
+runs in observe, rehearse or enforce like the guards above.
+
+- **Other processes' secrets.** The agent cannot read the environment or
+  the memory of a process outside its own process tree:
+  `/proc/<pid>/environ`, `/proc/<pid>/mem`, `ptrace` and
+  `process_vm_readv` are refused in enforce.
+- **What runs.** The Execution Gate judges the interpreter a script names
+  and every library the agent maps as executable, including `LD_PRELOAD`,
+  `dlopen` and `enable -f`. An allowed file is allowed by the file itself:
+  a hardlink, a bind mount or a file renamed over it does not inherit the
+  approval. Inside an overlayfs sandbox built over the host's own root, the
+  gate judges the real file behind the overlay.
+- **Listeners.** The Connect Guard judges a listener the agent opens where
+  other hosts can reach it, at `bind` and at `listen`. A port the kernel
+  picks for a client (port 0) passes.
+- **Files.** The System Files Guard holds inside a `chroot`. The Workspace
+  Guard works on overlayfs workspaces and refuses device nodes in the
+  workspace.
+- **Scope.** A process started by the agent stays under every agent guard
+  after it moves to another cgroup, with or without a fork first.
+- **Kernels.** The guard programs load on Linux 5.14 and 5.15 (RHEL 9 and
+  its rebuilds, Ubuntu 22.04) and on every newer kernel the release ships
+  for.
+
 On a host where the free CLI's hook screens the agent, the Workspace Guard
 in enforce refuses the hook's writes to its own folder too: the hook keeps
 deciding, but it writes no decision record there and says so on stderr, so
@@ -453,7 +522,7 @@ for what that does and does not cover.
 
 **A paired agent's own shells meet the guard** (since 0.17.21). Pro screens a
 shell the paired agent's own service runs with the Community guard it carries,
-1.6.17 in Pro 0.17.22. A risky line asks the person, once per command shape per hour; a
+1.6.19 in Pro 0.17.25. A risky line asks the person, once per command shape per hour; a
 line the guard refuses that ran is a case that reaches the person, and so is
 a shell the guard did not screen.
 
@@ -514,6 +583,21 @@ in the `guard-v<version>/` layout an offline bundle keeps):
 sudo innerwarden-ctl agent verify-free-cli
 sudo innerwarden-ctl agent verify-free-cli --sidecars <dir>
 ```
+
+Since 0.17.25, when the person updates the free CLI in place while the
+Execution Gate enforces, the gate follows the new file by its release
+signature, never by its name. On a host with network access it binds the
+new CLI within seconds with no command; on an offline host the first line
+above binds it. Until then the agent's hook fails with `Operation not
+permitted`, and `get status` and `arm` say so and give the command. Another
+program placed at that path stays refused.
+
+**Upgrading to 0.17.25** needs no configuration change. Once a host runs
+0.17.25, `upgrade` installs a later release only when both its signatures
+(ML-DSA-87 and Ed25519) check, and the installer fetches the detection
+rules with both signatures and checks them before the first start. Armed
+guards stay armed across the upgrade, and every unit that runs a replaced
+binary is restarted, the Execution Gate's live loop included.
 
 An upgrade or a re-run of the installer needs nothing more for the watchdog.
 If the person replaced only the agent binary (their own build, a hot fix),

@@ -64,8 +64,9 @@ needs one, hand the operator the command and let them run it.
    only the free host tier on the machine, which is not what was asked for: stop
    and say so. Ask where the file is **on the operator's machine**. It is JSON
    (older ones are named `license.key`) and contains `customer_id`, `host`,
-   `features`, `valid_until` and `signature`. If they paste the JSON into the
-   chat instead, write it to a file yourself.
+   `features`, `valid_until` and a signature: `signature` in a licence issued
+   before Pro 0.17.25, `hybrid_signature` in a new or renewed one. If they
+   paste the JSON into the chat instead, write it to a file yourself.
 3. **Whether `sudo` needs a password on that server.** This decides whether the
    install can run unattended at all. Check it rather than asking them to guess:
 
@@ -153,6 +154,13 @@ A valid licence is JSON with exactly these fields:
 }
 ```
 
+That is a licence issued before Pro 0.17.25, signed with Ed25519 alone. A
+licence issued or renewed since then is signed with ML-DSA-87 (FIPS 204)
+together with Ed25519: its `signature` is empty and a `hybrid_signature`
+field holds both, in base64. Pro 0.17.25 reads both formats, and the older
+one keeps working until it ends. Pro 0.17.22 and earlier do not read the
+new one, so a host that will take a renewed licence runs 0.17.25 or newer.
+
 Check it BEFORE installing. A bad licence fails deep inside the installer with a
 message that sends people looking in the wrong place:
 
@@ -162,21 +170,32 @@ nested subscripts:
 
 ```sh
 cat > /tmp/lic-check.py <<'PY'
-import json, sys, datetime
+import json, sys, datetime, base64, binascii
 d = json.load(open(sys.argv[1]))
-for k in ("customer_id", "host", "features", "valid_until", "signature"):
+for k in ("customer_id", "host", "features", "valid_until"):
     assert k in d, f"missing field: {k}"
-assert len(d["signature"]) == 128, "signature is not 128 hex chars - file may be truncated"
+if d.get("hybrid_signature"):
+    assert not d.get("signature"), "a hybrid licence carries a classical signature as well"
+    try:
+        raw = base64.b64decode(d["hybrid_signature"].strip(), validate=True)
+    except binascii.Error:
+        raw = b""
+    assert raw[:4] == b"IWHS" and len(raw) > 4627, "hybrid_signature is not whole - file may be truncated"
+    scheme = "hybrid"
+else:
+    assert len(d.get("signature", "")) == 128, "signature is not 128 hex chars - file may be truncated"
+    scheme = "classical"
 left = (datetime.datetime.fromisoformat(d["valid_until"].replace("Z", "+00:00"))
         - datetime.datetime.now(datetime.timezone.utc)).days
 assert left > 0, f"licence EXPIRED {abs(left)} days ago"
 cid, hst = d["customer_id"], d["host"]
-print(f"ok: {cid}, host {hst}, {left} days left")
+print(f"ok: {cid}, host {hst}, {scheme}, {left} days left")
 PY
 python3 /tmp/lic-check.py /tmp/license.key
 ```
 
-Expected: `ok: <customer>, host *, <N> days left`. Anything else, stop and read
+Expected: `ok: <customer>, host *, hybrid, <N> days left` (`classical` for a
+licence issued before Pro 0.17.25). Anything else, stop and read
 the message to the operator: a truncated signature and an expired licence are
 both things only they can fix, and both fail confusingly later.
 
@@ -297,6 +316,13 @@ ssh -i <key> <user>@<host> 'innerwarden-ctl --version'
 ```
 
 Expect `active` for all three.
+
+Since Pro 0.17.25 the installer fetches the detection rules with ML-DSA-87
+and Ed25519 signatures and checks both before the first start, on a fresh
+install and on an upgrade. A fresh install that ends with no detection rules
+stops with the fix on its last line: read that line to the operator, and do
+not work around it. `sudo innerwarden-ctl doctor` checks the rules' version
+and count.
 
 **`innerwarden-agent` reading `inactive` is CORRECT on a paid install** and is
 not a failure to report. The watchdog owns the agent's lifecycle and spawns it.
