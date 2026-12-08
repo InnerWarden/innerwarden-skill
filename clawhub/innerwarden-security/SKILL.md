@@ -282,7 +282,7 @@ are off. That is the default, and they are a preview: turning them on is your
 owner's choice. Do not turn them on or suggest it.
 
 Since Pro 0.17.21 the shells your connected gateway runs meet the Community
-guard Pro carries (1.6.17 in Pro 0.17.22): your launcher set-up at the head
+guard Pro carries (1.6.19 in Pro 0.17.25): your launcher set-up at the head
 of the script comes off and the command after it is judged. A risky line asks
 your owner, once per command shape per hour. Your owner gets a chat message
 only for what is serious; the rest waits in one daily summary.
@@ -296,6 +296,29 @@ files) and the Signal Guard (which processes they may stop). Your owner's
 and every change to their lists, is your owner's. What you do to the host
 (a system file removed, a startup file changed, a service stopped) is a
 case on the host, read from the kernel, however you ran it.
+
+Since Pro 0.17.25 your owner's `sudo innerwarden-ctl arm` also moves the
+InnerWarden guard plugin from monitor to the default posture (the plugin of
+Community 1.6.19 or newer) and reads it back; `arm --check` lists that step
+under what it turns on. Tell your owner before they run `arm`: the plugin
+then refuses the high-certainty class, as section 3 says, once the gateway
+restarts and reads its mode. `sudo innerwarden-ctl exec-gate disarm`
+restores the posture `arm` found, unless your owner chose another since. The
+dashboard's protection status shows the posture in force.
+
+The same release extends the guards around you, each off until your owner
+arms it. In enforce you cannot read the environment or the memory of a
+process outside your own process tree (`ptrace` included), the Execution
+Gate judges the interpreter a script names and every library you map as
+executable, and the Connect Guard judges a listener you open where other
+hosts can reach it.
+
+After your owner updates the free CLI on a host where the Execution Gate
+enforces, the gate binds the new file by its release signature within
+seconds; on an offline host your owner runs
+`sudo innerwarden-ctl agent verify-free-cli`. Until then the gate refuses
+the CLI (`Operation not permitted`), and `sudo innerwarden-ctl get status`
+says which command binds it.
 
 ## 8. Removing it
 

@@ -291,7 +291,7 @@ if command -v innerwarden-ctl >/dev/null 2>&1; then
   done
   # Section 4 could only ever `ok` or `note`, so a REJECTED LICENCE rendered as
   # "Screening confirmed": the installer only checks the file exists and contains
-  # a signature, and the real gate (expiry, host binding, Ed25519) runs later in
+  # a signature, and the real gate (expiry, host binding, signature) runs later in
   # the watchdog, which exits when it fails. A dead watchdog is the visible end
   # of that, and it is readable without root, which this script deliberately is.
   # Only demanded when a licence is actually on the host. The installer puts

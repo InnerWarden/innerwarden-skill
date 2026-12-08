@@ -44,6 +44,10 @@ LSM stack:
 grep bpf /sys/kernel/security/lsm
 ```
 
+Kernel enforcement needs Linux 5.14 or later with `bpf` in that list. Since
+Pro 0.17.25 the guard programs load on Linux 5.14 and 5.15 (RHEL 9 and its
+rebuilds, Ubuntu 22.04) and on every newer kernel the release ships for.
+
 If it is absent, that is a boot-cmdline setting (`lsm=...,bpf`) and a reboot;
 on Debian and Ubuntu the installer writes it for you and asks for the reboot.
 Without it the gate cannot enforce, and the product says so rather than

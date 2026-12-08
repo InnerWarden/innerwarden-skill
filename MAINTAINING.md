@@ -48,5 +48,7 @@ its built-in extensions); the hook posture (`default` or `strict`, since
 1.6.16) is stated as `status` prints it; the kernel guards Pro's `arm`
 sets (since 0.17.22 also the System Files, Connect, Workspace and Signal
 Guards) are described as `arm` leaves them, in observe, and enforcing them
-as the person's step; InnerWarden Pro is never
+as the person's step, and since 0.17.25 `arm` moving OpenClaw's plugin from
+monitor to the default posture is said before the person runs it;
+InnerWarden Pro is never
 called open source; kernel enforcement is Linux only; no em dashes.

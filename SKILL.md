@@ -407,8 +407,11 @@ On Linux, InnerWarden Pro works below the text, at the host: armed for an
 agent, its Execution Gate decides in the kernel which programs that agent may
 start, and since Pro 0.17.22 its System Files, Connect, Workspace and Signal
 Guards decide which system files it may change, where it may connect, where
-it may change files and which processes it may stop. They are off until the
-person arms them.
+it may change files and which processes it may stop. Since Pro 0.17.25 they
+also reach the environment and memory of processes outside the agent's own
+tree, the interpreter a script names and every library the agent maps as
+executable, and a listener it opens where other hosts can reach it. They are
+off until the person arms them.
 
 That is the product working. **Do not look for a way around it**: no unsetting
 environment variables, no wrapper script, no other launcher, no `--operator`
@@ -467,11 +470,11 @@ enforce, you cannot set it from inside an agent. Offer the choice in step 2.
 ## The sequence
 
 **Be on current versions.** At the time of writing, Community is 1.6.19 and Pro
-is 0.17.22. Check what is actually installed rather than assuming:
+is 0.17.25. Check what is actually installed rather than assuming:
 
 ```sh
 innerwarden --version        # 1.6.19 or newer; since 1.6.16 it names Pro only where Pro's licence is installed
-innerwarden-ctl --version    # only on a Pro host: 0.17.22 or newer
+innerwarden-ctl --version    # only on a Pro host: 0.17.25 or newer
 ```
 
 An older free CLI upgrades itself with `innerwarden upgrade` (installer copy) or
@@ -717,6 +720,36 @@ curl -fsSL https://innerwarden.com/install | sudo bash -s -- --license=/path/to/
   Signal Guard (which processes it may stop). Like the others they are off
   until the person runs `innerwarden-ctl arm`, which puts them in observe
   only ([`docs/managing-pro.md`](docs/managing-pro.md)).
+- **Signatures with ML-DSA-87 (FIPS 204) together with Ed25519** (since Pro
+  0.17.25): the release files, the licence, signed configuration, audit
+  exports and the signals hosts share. Once a host runs 0.17.25, `innerwarden
+  upgrade` installs a later release only when both signatures check. Nothing
+  changes on upgrade: the licence, the signed configuration and the armed
+  guards keep working as they were. A new or renewed licence needs both
+  signatures, and 0.17.22 and earlier do not read it: tell the person to
+  upgrade every Pro host to 0.17.25 before its licence renews.
+  `innerwarden-ctl config-signing status` says whether a host's signed
+  configuration is still on Ed25519 only; moving it to the hybrid signature
+  (`sudo innerwarden-ctl config-signing migrate --key-dir <dir>`, with
+  `--dry-run` before `config-signing` to see the steps) uses the person's
+  signing key, so it is theirs. Never ask for that key.
+- **One cryptographic module** (since Pro 0.17.25): every hash, signature and
+  TLS handshake in the Pro binaries goes through AWS-LC. `innerwarden-ctl get
+  status` and `innerwarden-ctl doctor` print the module and its mode, and
+  `doctor` runs its self-tests again. A binary whose module fails its
+  integrity self-test does not start. TLS offers SecP384r1MLKEM1024 first, a
+  peer without it gets X25519MLKEM768, and a peer that offers a hybrid group
+  is never moved down to a classical one.
+- **The detection rules are checked before the first start** (since Pro
+  0.17.25): the installer fetches them with both signatures, on a fresh
+  install and on an upgrade. A fresh install that ends with no detection
+  rules stops with the fix on its last line; read that line to the person.
+- **`arm` and OpenClaw** (since Pro 0.17.25): `innerwarden-ctl arm` moves the
+  InnerWarden guard plugin of OpenClaw (Community 1.6.19 or newer) from
+  monitor to the default posture and reads it back (`arm --check` lists it
+  under what it turns on), and `innerwarden-ctl exec-gate disarm` restores
+  the posture `arm` found, unless the person chose another since. Say so
+  before the person runs `arm` on a host with OpenClaw.
 - **What reaches the person** (since Pro 0.17.21): a chat message only for
   what needs them, such as a protection that stopped, a response that failed
   or a serious fact on a case that was not prevented. Everything else waits in
@@ -930,6 +963,27 @@ the user owns. On a remote machine reach it with
   0.17.22 a declared folder protects the secret files in it). It still
   reads its configuration and known hosts; give it an agent socket for the
   key.
+- **On a Pro host whose guards around the agent enforce** (since Pro
+  0.17.25): the agent cannot read the environment or the memory of a process
+  outside its own process tree (`/proc/<pid>/environ`, `/proc/<pid>/mem`,
+  `ptrace`, `process_vm_readv`), so `strace -p` or `gdb -p` on such a
+  process is refused. The Execution Gate judges the interpreter a script
+  names and every library the agent maps as executable (`LD_PRELOAD`,
+  `dlopen`, `enable -f`), and a file is allowed by the file itself: a
+  hardlink, a bind mount or a file renamed over it does not inherit the
+  approval. The Connect Guard judges a listener the agent opens where other
+  hosts can reach it, at `bind` and at `listen`; a port the kernel picks for
+  a client (port 0) passes. A process the agent started stays under every
+  agent guard after it moves to another cgroup.
+- **After the person updates the free CLI while the Execution Gate
+  enforces** (since Pro 0.17.25), the gate follows the new file by its
+  release signature, never by its name: with network access it binds the new
+  CLI within seconds; on an offline host
+  `sudo innerwarden-ctl agent verify-free-cli` binds it (the person's).
+  Until then the agent's hook fails with `Operation not permitted`.
+  `sudo innerwarden-ctl get status` and `sudo innerwarden-ctl arm --check`
+  say when a listed CLI is not the bound one and give the command. Another
+  program placed at that path stays refused.
 
 ## Removing it
 

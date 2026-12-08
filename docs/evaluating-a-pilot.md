@@ -95,7 +95,10 @@ says "ON in DRY RUN" when that is the case). It never enforces any of the
 guards it puts in observe. Reaching enforcement there is a separate,
 deliberate sequence, and section 4 walks it. Since 0.17.22 it reads back
 every guard it set and exits non-zero, one `[FAIL]` line per guard, when one
-reads lower than it was set to.
+reads lower than it was set to. Since 0.17.25 it also moves OpenClaw's
+InnerWarden guard plugin (Community 1.6.19 or newer) from monitor to the
+default posture; `arm --check` lists that step, and
+`sudo innerwarden-ctl exec-gate disarm` restores the posture `arm` found.
 
 Two things to fix before you start, because they cost an hour each:
 
@@ -403,7 +406,11 @@ Private files and DNS per agent, behind one switch. The sequence (`watch`,
 The System Files Guard (the agent's changes to the account, sudo and PAM
 files, the host keys, `/boot` and the system's programs), the Connect Guard
 (where it connects), the Workspace Guard (where it changes files) and the
-Signal Guard (which processes it may stop). `arm` puts them in observe;
+Signal Guard (which processes it may stop). Since Pro 0.17.25 the guards
+also reach other processes' environment and memory, the interpreter a
+script names and the libraries the agent maps as executable, and a listener
+it opens where other hosts can reach it
+([`managing-pro.md`](managing-pro.md)). `arm` puts them in observe;
 let the agent do its real work, then read what enforce would have refused
 (each `rehearse` reads the last hour; `--window <seconds>` reads further
 back):
