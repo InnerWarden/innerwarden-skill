@@ -22,8 +22,11 @@ So it moves with every user-visible change, in the same round as the release:
    Community 1.6.14 an enforcing guard refuses an agent that runs
    `innerwarden hook`, so the token step is the maintainer's at their own
    terminal (or the wired agent's own `echo`).
-4. Pull request, review, merge.
-5. Republish the ClawHub copy from the merge commit:
+4. Raise `version` in `.claude-plugin/plugin.json` (Claude Code installs and
+   updates the plugin by that number, so a change without a bump never reaches
+   plugin users), then `claude plugin validate . --strict --profile directory`.
+5. Pull request, review, merge.
+6. Republish the ClawHub copy from the merge commit:
 
    ```sh
    npx clawhub skill publish ./clawhub/innerwarden-security --slug innerwarden-security \
