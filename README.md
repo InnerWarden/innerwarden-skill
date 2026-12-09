@@ -19,6 +19,90 @@ reads a repo and runs a shell.
 Nothing to configure here and nothing to build. This repository is instructions
 and one verification script.
 
+## People: paste one prompt
+
+This is the default way to install. Copy the prompt into the AI agent you
+already use, as it is. It says what the agent may do alone, where it asks you
+first, what it never asks for, and when it is done.
+
+**The free guardrail**, on the machine your agent runs on (Linux, macOS,
+Windows experimental):
+
+<!-- prompt:free -->
+```text
+Install InnerWarden on this machine for me, then check it is really screening my commands.
+
+Follow https://github.com/InnerWarden/innerwarden-skill exactly: read its SKILL.md
+first, then work through the steps. It covers macOS, Linux and Windows, and it
+tells you which install path to use for what you find here.
+
+You may, without asking me: install the free CLI with the official installer (it
+installs as my user, no sudo), list the agents on this machine, and run the
+skill's scripts/verify-install.sh.
+
+Ask me first: anything that needs sudo, and wiring any agent other than the one
+I am typing to.
+
+Never ask me to paste a password, a token or a licence into this chat, and never
+lower or remove a guard. Those are mine to do, in my own terminal.
+
+Start in monitor mode: it records verdicts and refuses nothing. Monitor is mine
+to set, so give me the one command to run. I want to see real decisions before
+anything is refused.
+
+You are done when all three are true:
+1. scripts/verify-install.sh exited 0. Until then, do not tell me it succeeded:
+   it sends real commands through the guard and reads the verdicts.
+2. You told me to RESTART you. The hook is read at agent startup, so a session
+   that is already open stays unscreened.
+3. You told me what to ask the new session, so it can finish the proof.
+
+If I have a Pro or Enterprise licence file, ask me for its path and use it; if I
+do not, install the free guardrail and tell me what the paid tier would add for
+this machine.
+```
+
+**InnerWarden Pro**, on a Linux server, with the licence file you received:
+
+<!-- prompt:pro -->
+```text
+Install InnerWarden Pro on my Linux server with the licence file I have, then prove the install is healthy.
+
+Follow https://github.com/InnerWarden/innerwarden-skill exactly: read its SKILL.md
+first, then docs/pro-on-a-server.md from start to end, before you run anything.
+
+Before you begin, ask me for two things: how to reach the server (address, SSH
+user and key path, or that you are already running on it) and the path of my
+licence file (license.txt, from the purchase email or innerwarden.com/account).
+
+You may, without asking me: read the server, check the licence, copy it over,
+run the official installer where sudo needs no password, and run the checks.
+
+Hand me the command instead of running it: when sudo asks for a password, for
+any reboot, and for the dashboard login (with --password-file, so the password
+never crosses this chat).
+
+Never ask me to paste a password, a private key or a token into this chat.
+
+Do not arm any kernel guard. Pro installs observing and blocks nothing; arming
+is my decision, later, after I have seen real decisions.
+
+You are done when all three are true:
+1. The skill's one-command check printed ALL CHECKS PASSED. Until then, do not
+   tell me it succeeded.
+2. You showed me the line that says my licence was accepted and how many
+   features it grants.
+3. You gave me the dashboard address and the tunnel command to run on my own
+   machine, and told me that nothing is being blocked yet.
+```
+
+The same two texts are served raw at
+<https://www.innerwarden.com/install-prompt.txt> and
+<https://www.innerwarden.com/install-prompt-pro.txt>, and
+<https://www.innerwarden.com/defend> has the first with a copy button.
+Prefer to type the commands yourself?
+[Install by hand](https://www.innerwarden.com/docs/installation).
+
 ## Agents: start here
 
 Pick by what the user asked for, before reading anything else.
