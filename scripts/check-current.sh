@@ -12,6 +12,9 @@
 #      prereleases do not count).
 #   2. The newest commit touching clawhub/ against the newest version on
 #      ClawHub (needs npx; skipped, not failed, without it).
+#   3. The two install prompts README.md shows against the text the site
+#      serves raw (innerwarden.com/install-prompt.txt and -pro.txt). The site
+#      is where they are edited; this file carries a copy.
 #
 # It reads versions only. Whether every command in the docs still matches the
 # new release is a separate check: run the binaries' --help (MAINTAINING.md).
@@ -23,7 +26,7 @@ cd "$(dirname "$0")/.." || exit 2
 command -v python3 >/dev/null 2>&1 || { echo "needs python3" >&2; exit 2; }
 
 python3 - <<'PY'
-import json, re, subprocess, sys, urllib.request, datetime
+import json, re, subprocess, sys, urllib.error, urllib.request, datetime
 
 def die(msg, code=2):
     print(msg, file=sys.stderr)
@@ -79,6 +82,26 @@ try:
                       "(or a new version is still in ClawHub's security scan; check again later)")
 except Exception as e:
     print(f"ClawHub:   not checked ({e.__class__.__name__}); run: npx clawhub@0.23.3 inspect innerwarden-security")
+
+readme = open("README.md", encoding="utf-8").read()
+for name, url in (("free", "https://www.innerwarden.com/install-prompt.txt"),
+                  ("pro", "https://www.innerwarden.com/install-prompt-pro.txt")):
+    m = re.search(r"<!-- prompt:%s -->\n```text\n(.*?)\n```" % name, readme, re.S)
+    if not m:
+        die(f"README.md no longer carries the {name} install prompt after its marker; update this check with it")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "innerwarden-skill-check"})
+        served = urllib.request.urlopen(req, timeout=30).read().decode("utf-8")
+    except urllib.error.HTTPError as e:
+        behind.append(f"{url} answered {e.code}: the site does not serve the {name} prompt README.md shows")
+        continue
+    except Exception as e:
+        print(f"Prompt:    {name} not checked ({e.__class__.__name__}); compare README.md with {url}")
+        continue
+    same = served.strip() == m.group(1).strip()
+    print(f"Prompt:    {name} {'matches' if same else 'DIFFERS from'} {url}")
+    if not same:
+        behind.append(f"the {name} install prompt in README.md differs from {url}: copy the site's text into README.md")
 
 if behind:
     print()

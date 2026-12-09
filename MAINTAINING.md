@@ -8,7 +8,9 @@ sends agents to commands that no longer exist or that the guard now refuses.
 So it moves with every user-visible change, in the same round as the release:
 
 1. `sh scripts/check-current.sh`: are the versions SKILL.md cites behind the
-   latest final releases, and is the ClawHub copy behind `clawhub/`?
+   latest final releases, is the ClawHub copy behind `clawhub/`, and do the
+   two install prompts in README.md still match the text the site serves
+   (the site is where they are edited)?
 2. Check every command the docs show against the new binaries' `--help`
    (download the release asset into an empty folder and run it with a
    throwaway `HOME`). Never from memory.
