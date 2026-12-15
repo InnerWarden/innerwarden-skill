@@ -51,6 +51,10 @@ its built-in extensions); the hook posture (`default` or `strict`, since
 sets (since 0.17.22 also the System Files, Connect, Workspace and Signal
 Guards) are described as `arm` leaves them, in observe, and enforcing them
 as the person's step, and since 0.17.25 `arm` moving OpenClaw's plugin from
-monitor to the default posture is said before the person runs it;
-InnerWarden Pro is never
+monitor to the default posture is said before the person runs it; the
+guardian model (since Pro 0.17.26) is described as `SKILL.md` section 3
+describes it (what it is, the install command, shadow free and enforce
+with a Pro licence, Linux only), and installing it, turning it on, moving
+it to enforce and turning it off are the person's, handed over and never
+run with `sudo` by the agent; InnerWarden Pro is proprietary and never
 called open source; kernel enforcement is Linux only; no em dashes.

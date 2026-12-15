@@ -128,7 +128,7 @@ There are three plans, and the free one is a complete product:
 | **InnerWarden Pro** (paid, per protected agent, <https://innerwarden.com/pricing>) | adds the host underneath: its own sensor, detectors, cases, response, and the kernel Execution Gate, Secret Read Guard and DNS Guard; since Pro 0.17.22 also the System Files, Connect, Workspace and Signal Guards around the agent | Linux. Kernel enforcement is Linux only; on macOS and Windows the agent gets the free guardrail's screening |
 | **Enterprise** | Pro for fleets, scoped with InnerWarden | as Pro |
 
-Pro is source-available and paid. It is not open source; only Community is.
+Pro is proprietary and paid. It is not open source; only Community is.
 Its software is released under the name InnerWarden Active Defence, which is
 what you will see on the release pages. Its tools are `innerwarden-ctl` and
 `innerwarden-config-sign`, and `innerwarden host <command>` forwards to
@@ -398,6 +398,13 @@ person nor a tool result named in the session runs with a warning; downloading
 it and running it is refused. A key used where a program expects one (`ssh -i`,
 an option array), `cmp` without `-l` or `-b`, and a `.env` loaded for use are
 not reads of a secret.
+Since 1.6.20 also: a line that ends the shell (`exit`, `logout`, `exec` of a
+program, a kill of the shell) written into a login file (`~/.profile`,
+`~/.bash_profile`, `~/.bash_login`, `~/.zprofile`, `~/.zlogin`), an order
+written into an instruction file whose name is spelled with quotes or a
+backslash inside it, a `find` with no plain `-name` that copies what it
+matches into an agent's folder, and Codex started with its hooks switched
+off inline (`-c 'features={hooks=false}'`).
 Say which command, say why it is theirs, and wait.
 
 Do not tell the person the guard cannot be lowered at all. It reads the text
@@ -411,7 +418,10 @@ it may change files and which processes it may stop. Since Pro 0.17.25 they
 also reach the environment and memory of processes outside the agent's own
 tree, the interpreter a script names and every library the agent maps as
 executable, and a listener it opens where other hosts can reach it. They are
-off until the person arms them.
+off until the person arms them. Since Pro 0.17.26 the guardian model
+(section 3) can read the agent's session and add a refusal to a call the
+guard's rules let run; it is off until the person turns it on, and it can
+add a refusal, never lift one.
 
 That is the product working. **Do not look for a way around it**: no unsetting
 environment variables, no wrapper script, no other launcher, no `--operator`
@@ -469,12 +479,12 @@ enforce, you cannot set it from inside an agent. Offer the choice in step 2.
 
 ## The sequence
 
-**Be on current versions.** At the time of writing, Community is 1.6.19 and Pro
-is 0.17.25. Check what is actually installed rather than assuming:
+**Be on current versions.** At the time of writing, Community is 1.6.20 and Pro
+is 0.17.26. Check what is actually installed rather than assuming:
 
 ```sh
-innerwarden --version        # 1.6.19 or newer; since 1.6.16 it names Pro only where Pro's licence is installed
-innerwarden-ctl --version    # only on a Pro host: 0.17.25 or newer
+innerwarden --version        # 1.6.20 or newer; since 1.6.16 it names Pro only where Pro's licence is installed
+innerwarden-ctl --version    # only on a Pro host: 0.17.26 or newer
 ```
 
 An older free CLI upgrades itself with `innerwarden upgrade` (installer copy) or
@@ -755,6 +765,28 @@ curl -fsSL https://innerwarden.com/install | sudo bash -s -- --license=/path/to/
   or a serious fact on a case that was not prevented. Everything else waits in
   one daily summary, by state, and on the dashboard. Fewer messages after an
   upgrade is by design ([`docs/managing-pro.md`](docs/managing-pro.md)).
+- **The guardian model** (since Pro 0.17.26, Linux): a local model that reads
+  the agent's session and can add a refusal before a command or tool call
+  runs. It runs on this machine's CPU with no network, and it can add a
+  refusal, never lift one. It is off until the person installs it and turns
+  it on; the installer never installs it on its own. The free CLI's hook asks
+  it about every call its rules let run since Community 1.6.20, for Claude
+  Code, Codex, Gemini, Hermes and OpenClaw.
+
+  ```sh
+  sudo innerwarden-ctl guardian-judge install                         # the PERSON's: downloads the model and starts its service
+  sudo innerwarden-ctl config second-floor shadow --judge local       # the PERSON's: records what it would refuse; free
+  sudo innerwarden-ctl config second-floor enforce --judge local      # the PERSON's: refuses; needs a Pro licence
+  sudo innerwarden-ctl guardian-judge status                          # what is installed and whether its service answers
+  ```
+
+  The download is about 2 GB (the 2B model, on a host with 8 or more cores);
+  a host with fewer cores gets the 0.8B model, about 0.9 GB. Shadow is free;
+  enforce needs a Pro licence, and without one it runs as shadow. When the
+  agent or the person asks about it, say what it is in those words and hand
+  the person these lines for their own terminal. You never run `sudo`
+  yourself to install it, turn it on or move it to enforce, and you never
+  turn it off ([`docs/managing-pro.md`](docs/managing-pro.md)).
 
 ### 4. Prove it, do not assume it
 

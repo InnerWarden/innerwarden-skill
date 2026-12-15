@@ -191,7 +191,7 @@ a week of watching, not part of the install. Since Pro 0.17.19 `connect` also
 prints a line saying agent profiles are off: that is the default, they are a
 preview, and turning them on is the person's choice, not yours. Since Pro
 0.17.21 the shells OpenClaw's own service runs meet the Community guard Pro
-carries (1.6.19 in Pro 0.17.25): OpenClaw's launcher set-up at the head of the script comes
+carries (1.6.19 in Pro 0.17.26): OpenClaw's launcher set-up at the head of the script comes
 off and the command after it is judged, and a risky line asks the person once
 per command shape per hour. Since Pro 0.17.25 `sudo innerwarden-ctl arm`
 also moves the InnerWarden guard plugin (Community 1.6.19 or newer) from

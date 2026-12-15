@@ -55,7 +55,7 @@ up for the guard to work.
 and its tool calls. Linux and macOS; Windows experimental. This is a complete
 product and it is what most people run.
 
-**InnerWarden Pro**, paid and source-available (not open source), protects the
+**InnerWarden Pro**, paid and proprietary (not open source), protects the
 host underneath: its own sensor, host detectors, cross-layer correlation,
 evidence-backed response, and the kernel Execution Gate, which, once enforcing,
 lets nothing the guarded agent starts execute unless it was authorised in
@@ -66,7 +66,10 @@ what the agent did to the host (a system file removed, a startup file
 changed, a service stopped) is a case read from the kernel's record of the
 effect. Since Pro 0.17.25 it signs what it ships and accepts (the release
 files, the licence, signed configuration, audit exports and the signals
-hosts share) with ML-DSA-87 (FIPS 204) together with Ed25519. Linux only. Its
+hosts share) with ML-DSA-87 (FIPS 204) together with Ed25519. Since Pro
+0.17.26 a guardian model, off until the person turns it on, reads the
+agent's session on the host's CPU with no network and can add a refusal
+before a command or tool call runs, never lift one. Linux only. Its
 software is released under the name InnerWarden Active Defence.
 
 **Enterprise** is Pro for fleets, scoped with InnerWarden.
