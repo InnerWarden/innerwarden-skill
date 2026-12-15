@@ -331,16 +331,19 @@ the host's CPU with no network, and it can add a refusal, never lift one.
 Since Community 1.6.20 your plugin asks it about every call the rules let
 run (`write` and `edit` reach it without their content, marked truncated),
 and a refusal reaches you as any refusal of the plugin does. It is off until
-your owner installs it and turns it on. If you or your owner ask about it,
-say what it is and hand your owner these lines for their own terminal:
+your owner installs it and turns it on, in two steps; installing does not
+turn it on. If you or your owner ask about it, say what it is and hand your
+owner the step that is missing, for their own terminal:
 
 ```sh
-sudo innerwarden-ctl guardian-judge install                      # about 2 GB (the 2B model, 8 or more cores); fewer cores get the 0.8B model, about 0.9 GB
-sudo innerwarden-ctl config second-floor shadow --judge local    # records what it would refuse; free
-sudo innerwarden-ctl config second-floor enforce --judge local   # refuses; needs a Pro licence
+sudo innerwarden-ctl guardian-judge install                     # 1. about 2 GB (the 2B model, 8 or more cores); fewer cores get the 0.8B model, about 0.9 GB
+sudo innerwarden-ctl config second-floor shadow --judge local   # 2. turns it on: records what it would refuse; free
 ```
 
-Never run `sudo` yourself for these, and never turn it off. Linux only.
+Installed and off: step 2 alone. In shadow, moving to enforce is
+`sudo innerwarden-ctl config second-floor enforce --judge local`, and it
+needs a Pro licence. In enforce: nothing to hand over. Never run `sudo`
+yourself for these, and never turn it off. Linux only.
 
 ## 8. Removing it
 

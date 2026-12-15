@@ -773,20 +773,25 @@ curl -fsSL https://innerwarden.com/install | sudo bash -s -- --license=/path/to/
   it about every call its rules let run since Community 1.6.20, for Claude
   Code, Codex, Gemini, Hermes and OpenClaw.
 
+  Turning it on takes two steps, both the person's. Installing does not turn
+  it on:
+
   ```sh
-  sudo innerwarden-ctl guardian-judge install                         # the PERSON's: downloads the model and starts its service
-  sudo innerwarden-ctl config second-floor shadow --judge local       # the PERSON's: records what it would refuse; free
-  sudo innerwarden-ctl config second-floor enforce --judge local      # the PERSON's: refuses; needs a Pro licence
-  sudo innerwarden-ctl guardian-judge status                          # what is installed and whether its service answers
+  sudo innerwarden-ctl guardian-judge install                     # 1. downloads the model and starts its service
+  sudo innerwarden-ctl config second-floor shadow --judge local   # 2. turns it on: records what it would refuse; free
   ```
 
   The download is about 2 GB (the 2B model, on a host with 8 or more cores);
   a host with fewer cores gets the 0.8B model, about 0.9 GB. Shadow is free;
-  enforce needs a Pro licence, and without one it runs as shadow. When the
-  agent or the person asks about it, say what it is in those words and hand
-  the person these lines for their own terminal. You never run `sudo`
-  yourself to install it, turn it on or move it to enforce, and you never
-  turn it off ([`docs/managing-pro.md`](docs/managing-pro.md)).
+  enforce needs a Pro licence, and without one it runs as shadow. Hand over
+  only the step that is missing: installed and off, step 2 alone; in shadow,
+  the move to enforce, `sudo innerwarden-ctl config second-floor enforce
+  --judge local`; in enforce, nothing. `sudo innerwarden-ctl guardian-judge
+  status` says what is installed. When the agent or the person asks about
+  it, say what it is in those words and hand the person the line for their
+  own terminal. You never run `sudo` yourself to install it, turn it on or
+  move it to enforce, and you never turn it off
+  ([`docs/managing-pro.md`](docs/managing-pro.md)).
 
 ### 4. Prove it, do not assume it
 
