@@ -67,7 +67,7 @@ innerwarden status                                     # is it on (its OpenClaw 
 
 ```sh
 curl -fsSL https://innerwarden.com/free | sh    # signed binary, checked before install, no root, ~/.local/bin
-innerwarden --version                           # 1.6.11 or newer screens your own tools; current is 1.6.20
+innerwarden --version                           # 1.6.11 or newer screens your own tools; current is 1.6.21
 ```
 
 An older one upgrades with `innerwarden upgrade` (your owner's OK first).
@@ -287,7 +287,7 @@ are off. That is the default, and they are a preview: turning them on is your
 owner's choice. Do not turn them on or suggest it.
 
 Since Pro 0.17.21 the shells your connected gateway runs meet the Community
-guard Pro carries (1.6.19 in Pro 0.17.26): your launcher set-up at the head
+guard Pro carries (1.6.21 in Pro 0.17.28): your launcher set-up at the head
 of the script comes off and the command after it is judged. A risky line asks
 your owner, once per command shape per hour. Your owner gets a chat message
 only for what is serious; the rest waits in one daily summary.
@@ -330,20 +330,26 @@ session and can add a refusal before a command or tool call runs. It runs on
 the host's CPU with no network, and it can add a refusal, never lift one.
 Since Community 1.6.20 your plugin asks it about every call the rules let
 run (`write` and `edit` reach it without their content, marked truncated),
-and a refusal reaches you as any refusal of the plugin does. It is off until
-your owner installs it and turns it on, in two steps; installing does not
-turn it on. If you or your owner ask about it, say what it is and hand your
+and a refusal reaches you as any refusal of the plugin does. A fresh
+licensed install turns it on in enforce where the host has room (8 or more
+cores, a 16 GB machine, 6 GB of memory available). Elsewhere it is off until
+your owner turns it on, in two steps; installing does not turn it on. If you or your owner ask about it, say what it is and hand your
 owner the step that is missing, for their own terminal:
 
 ```sh
 sudo innerwarden-ctl guardian-judge install                     # 1. about 2 GB (the 2B model, 8 or more cores); fewer cores get the 0.8B model, about 0.9 GB
-sudo innerwarden-ctl config second-floor shadow --judge local   # 2. turns it on: records what it would refuse; free
+sudo innerwarden-ctl config second-floor shadow --judge local   # 2. turns it on: records what it would refuse
 ```
 
 Installed and off: step 2 alone. In shadow, moving to enforce is
 `sudo innerwarden-ctl config second-floor enforce --judge local`, and it
 needs a Pro licence. In enforce: nothing to hand over. Never run `sudo`
 yourself for these, and never turn it off. Linux only.
+
+Since Community 1.6.21 your owner can pause you alone: `innerwarden pause
+openclaw` refuses every tool call you make until `innerwarden resume openclaw`.
+A refusal that says you are paused is your owner's decision: stop and tell them.
+Pausing and resuming are theirs to run, never yours.
 
 ## 8. Removing it
 

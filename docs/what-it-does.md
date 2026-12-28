@@ -67,7 +67,8 @@ changed, a service stopped) is a case read from the kernel's record of the
 effect. Since Pro 0.17.25 it signs what it ships and accepts (the release
 files, the licence, signed configuration, audit exports and the signals
 hosts share) with ML-DSA-87 (FIPS 204) together with Ed25519. Since Pro
-0.17.26 a guardian model, off until the person turns it on, reads the
+0.17.26 a guardian model, on by default on a fresh licensed install where the
+host has room for it, reads the
 agent's session on the host's CPU with no network and can add a refusal
 before a command or tool call runs, never lift one. Linux only. Its
 software is released under the name InnerWarden Active Defence.

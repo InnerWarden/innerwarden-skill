@@ -523,7 +523,7 @@ for what that does and does not cover.
 
 **A paired agent's own shells meet the guard** (since 0.17.21). Pro screens a
 shell the paired agent's own service runs with the Community guard it carries,
-1.6.19 in Pro 0.17.26. A risky line asks the person, once per command shape per hour; a
+1.6.21 in Pro 0.17.28. A risky line asks the person, once per command shape per hour; a
 line the guard refuses that ran is a case that reaches the person, and so is
 a shell the guard did not screen.
 
@@ -563,13 +563,15 @@ command or tool call runs. It runs on this machine's CPU with no network,
 and it can add a refusal, never lift one. The free CLI's hook asks it about
 every call the guard's rules let run (Community 1.6.20 or newer: Claude
 Code, Codex, Gemini, Hermes, and OpenClaw through its plugin); a call the
-rules refuse is never put to it. It is off by default, and the installer
-never installs it on its own. Turning it on takes two steps; installing
-does not turn it on. Every line below is the person's:
+rules refuse is never put to it. A fresh licensed install turns it on
+in enforce with the 2B model where the host has room: 8 or more cores, a 16 GB
+machine and 6 GB of memory available (`--no-guardian` leaves it off). On any
+other host it is off, and turning it on takes two steps; installing does not
+turn it on. Every line below is the person's:
 
 ```sh
 sudo innerwarden-ctl guardian-judge install                      # 1. downloads the model, checks its signatures, starts its service
-sudo innerwarden-ctl config second-floor shadow --judge local    # 2. turns it on, recording what it would refuse; free
+sudo innerwarden-ctl config second-floor shadow --judge local    # 2. turns it on, recording what it would refuse
 sudo innerwarden-ctl config second-floor enforce --judge local   # later: refuses; needs a Pro licence
 sudo innerwarden-ctl config second-floor off
 ```
@@ -584,8 +586,11 @@ nothing.
   `--model qwen3.5-0.8b` chooses; one model is installed at a time.
 - **Installing does not turn it on.** `install` ends by printing step 2,
   the `config second-floor shadow --judge local` line that does.
-- **Shadow is free; enforce needs a Pro licence.** Without a usable licence
+- **Enforce needs a Pro licence.** Without a usable licence
   an `enforce` setting runs as shadow, and `config second-floor` says so.
+- **Upgrades** (since 0.17.28): `innerwarden-ctl upgrade` brings an installed
+  guardian to the model of the release and keeps its mode. The new 2B model is
+  a download of about 2 GB; the 0.8B model stays the same.
 - **Which step is next:** `sudo innerwarden-ctl guardian-judge status`
   (what is installed and whether its service answers) reads only. When the
   agent or the person asks about the guardian, say what it is in the words

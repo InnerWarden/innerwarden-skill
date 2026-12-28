@@ -73,8 +73,10 @@ postures. Those are the person's. Since 1.6.20 a line that ends the shell
 written into a login file, an order written into an instruction file whose
 name is spelled with quotes or a backslash, a `find` with no plain `-name`
 that copies into an agent's folder, and Codex started with its hooks
-switched off inline are refused in both postures. On a Pro 0.17.26 host the person can turn on a
-guardian model that can add a refusal to a call the rules let run, never
+switched off inline are refused in both postures. Since 1.6.21 the person can
+pause one agent (`innerwarden pause <agent>`, `innerwarden resume <agent>`); both
+are theirs to run. On a Pro host with a licence a
+guardian model can add a refusal to a call the rules let run, never
 lift one; installing it, turning it on and moving it to enforce are the
 person's: suggest the command ([`docs/managing-pro.md`](docs/managing-pro.md)),
 never run `sudo` for it. The guard reads text and has
