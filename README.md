@@ -84,8 +84,8 @@ never crosses this chat).
 
 Never ask me to paste a password, a private key or a token into this chat.
 
-Do not arm any kernel guard. Pro installs observing and blocks nothing; arming
-is my decision, later, after I have seen real decisions.
+Do not arm any kernel guard. Pro installs them disarmed; arming is my decision,
+later, after I have seen real decisions.
 
 You are done when all three are true:
 1. The skill's one-command check printed ALL CHECKS PASSED. Until then, do not
@@ -93,7 +93,7 @@ You are done when all three are true:
 2. You showed me the line that says my licence was accepted and how many
    features it grants.
 3. You gave me the dashboard address and the tunnel command to run on my own
-   machine, and told me that nothing is being blocked yet.
+   machine, and told me that no kernel guard is armed yet.
 ```
 
 The same two texts are served raw at
@@ -306,7 +306,7 @@ but nothing reaching it, `2` not installed, `3` installed but judging wrongly.
 - Community source (Apache-2.0): <https://github.com/InnerWarden/inner-warden>
 - Signed releases: <https://github.com/InnerWarden/innerwarden-releases/releases>
 
-InnerWarden Pro is a paid, source-available product and is not open source; its
+InnerWarden Pro is a paid, proprietary product and is not open source; its
 software is released under the name InnerWarden Active Defence. InnerWarden
 Community is Apache-2.0 and its source is linked above.
 

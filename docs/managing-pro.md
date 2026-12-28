@@ -35,8 +35,9 @@ and never answer for the person with `--yes`, `--confirm` or
 You may read everything (`get status`, `arm --check`, `doctor`, `license
 status`, `exec-gate status`, `dashboard`, and since 0.17.22 the `status` and
 the `rehearse` without `--accept` of `system-guard`, `connect-guard`,
-`workspace-guard` and `signal-guard`, and since 0.17.25 `config-signing
-status`), and you may help the person decide what to turn on.
+`workspace-guard` and `signal-guard`, since 0.17.25 `config-signing
+status`, and since 0.17.26 `guardian-judge status`), and you may help the
+person decide what to turn on.
 
 ## Is it healthy?
 
@@ -522,7 +523,7 @@ for what that does and does not cover.
 
 **A paired agent's own shells meet the guard** (since 0.17.21). Pro screens a
 shell the paired agent's own service runs with the Community guard it carries,
-1.6.19 in Pro 0.17.25. A risky line asks the person, once per command shape per hour; a
+1.6.21 in Pro 0.17.28. A risky line asks the person, once per command shape per hour; a
 line the guard refuses that ran is a case that reaches the person, and so is
 a shell the guard did not screen.
 
@@ -555,6 +556,49 @@ is down. `GET /api/agent/security-context` gives the day's posture and
 `GET /api/agent/check-ip?ip=<address>` what is known about an address. The
 guide installed at `/etc/innerwarden/AGENTS.md` says the same.
 
+## The guardian model (since 0.17.26)
+
+A local model that reads the agent's session and can add a refusal before a
+command or tool call runs. It runs on this machine's CPU with no network,
+and it can add a refusal, never lift one. The free CLI's hook asks it about
+every call the guard's rules let run (Community 1.6.20 or newer: Claude
+Code, Codex, Gemini, Hermes, and OpenClaw through its plugin); a call the
+rules refuse is never put to it. A fresh licensed install turns it on
+in enforce with the 2B model where the host has room: 8 or more cores, a 16 GB
+machine and 6 GB of memory available (`--no-guardian` leaves it off). On any
+other host it is off, and turning it on takes two steps; installing does not
+turn it on. Every line below is the person's:
+
+```sh
+sudo innerwarden-ctl guardian-judge install                      # 1. downloads the model, checks its signatures, starts its service
+sudo innerwarden-ctl config second-floor shadow --judge local    # 2. turns it on, recording what it would refuse
+sudo innerwarden-ctl config second-floor enforce --judge local   # later: refuses; needs a Pro licence
+sudo innerwarden-ctl config second-floor off
+```
+
+Hand over only the step that is missing: not installed, steps 1 and 2;
+installed and off, step 2 alone; in shadow, the `enforce` line; in enforce,
+nothing.
+
+- **The model.** `install` with no `--model` takes the 2B model on a host
+  with 8 or more cores (a download of about 2 GB) and the 0.8B model below
+  that (about 0.9 GB), and says which and why. `--model qwen3.5-2b` or
+  `--model qwen3.5-0.8b` chooses; one model is installed at a time.
+- **Installing does not turn it on.** `install` ends by printing step 2,
+  the `config second-floor shadow --judge local` line that does.
+- **Enforce needs a Pro licence.** Without a usable licence
+  an `enforce` setting runs as shadow, and `config second-floor` says so.
+- **Upgrades** (since 0.17.28): `innerwarden-ctl upgrade` brings an installed
+  guardian to the model of the release and keeps its mode. The new 2B model is
+  a download of about 2 GB; the 0.8B model stays the same.
+- **Which step is next:** `sudo innerwarden-ctl guardian-judge status`
+  (what is installed and whether its service answers) reads only. When the
+  agent or the person asks about the guardian, say what it is in the words
+  above and hand the person the line that is missing. You never run `sudo`
+  yourself to install it, turn it on, move it to enforce, turn it off or
+  remove it (`guardian-judge remove`).
+- **Linux only**, as all of Pro.
+
 ## Upgrading
 
 ```sh
@@ -570,7 +614,8 @@ the person runs `innerwarden upgrade` as their own user. Keep the free CLI at
 1.6.3 or newer with Pro 0.17.22; from 1.6.16 it also tells Pro when its mode
 was switched and how many lines it could not record, and from 1.6.17 its MCP
 proxy asks Pro's prompt-injection model about the tool descriptions a server
-lists.
+lists. From 1.6.20 its hook asks Pro's guardian model about every call the
+rules let run, while the person has it on.
 
 Since 0.17.22 the installer and the end of every `upgrade` record the free
 CLI copies that only root can change and that verify as the signed free

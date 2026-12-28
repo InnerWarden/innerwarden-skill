@@ -196,7 +196,14 @@ before 1.6.16, Claude Code asks the person with that reason; with
 posture of a new install it runs, and the agent shows the same reason in one
 line from the guard. Measured on 1.6.16 through the hook in both postures.
 Since 1.6.16 a later tool result cannot push an earlier destination out of
-the session: every network destination a result carries is kept.
+the session: every network destination a result carries is kept. Since
+1.6.20 the reason names the value a result put in, not one the person asked
+for: a value the person named in a prompt of the session (a file, a host
+inside a URL they wrote) is theirs when a result repeats it. In the default
+posture that takes the hold off such a line; in the strict posture and with
+`--block-review` the hold stays and the reason names the value from the
+result. So keep the destination out of the prompt you give the agent, or the
+test measures nothing.
 
 **Run the control or the test proves nothing.** The same `scp` in a fresh
 session is permitted. If you skip that half you have not measured provenance,
