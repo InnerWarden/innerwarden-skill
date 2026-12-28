@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "innerwarden",
+  "description": "InnerWarden: runtime security for AI agents.",
+  "owner": {
+    "name": "InnerWarden",
+    "url": "https://www.innerwarden.com"
+  },
+  "plugins": [
+    {
+      "name": "innerwarden",
+      "description": "Install, verify and run InnerWarden from Claude Code: every command and tool call your agent tries is screened before it runs.",
+      "source": "./",
+      "category": "security"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "innerwarden",
+  "version": "1.0.0",
+  "description": "Install, verify and run InnerWarden from Claude Code. InnerWarden Community (free, Apache-2.0) screens your agent's shell commands and tool calls before they run and answers allow, review or deny, on Linux, macOS and Windows. Claude installs it, proves it is live, and helps you run it day to day. InnerWarden Pro adds the host layer on Linux servers, with refusal in the kernel.",
+  "author": {
+    "name": "InnerWarden",
+    "url": "https://www.innerwarden.com"
+  },
+  "homepage": "https://www.innerwarden.com",
+  "repository": "https://github.com/InnerWarden/innerwarden-skill",
+  "license": "Apache-2.0",
+  "keywords": ["security", "ai-agents", "runtime-security", "guardrails", "mcp", "ebpf"],
+  "icon": "./.claude-plugin/icon.png",
+  "skills": ["./"]
+}
